@@ -12,8 +12,8 @@ function isWindowAlive(win?: Window) {
 function showRestartDialog() {
   const ps = Services.prompt;
   const buttonFlags =
-    ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING +
-    ps.BUTTON_POS_1 * ps.BUTTON_TITLE_IS_STRING;
+    (ps.BUTTON_POS_0 ?? 1) * (ps.BUTTON_TITLE_IS_STRING ?? 127) +
+    (ps.BUTTON_POS_1 ?? 256) * (ps.BUTTON_TITLE_IS_STRING ?? 127);
   const index = ps.confirmEx(
     // @ts-ignore
     null,

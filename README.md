@@ -1,132 +1,171 @@
-# Colorful Bionic
+# Colorful-Bionic Multilingual for Zotero
 
-[![zotero target version](https://img.shields.io/badge/Zotero-7-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
-[![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
+**English** | [简体中文](./README.zh-CN.md) | [Deutsch](./README.de.md)
 
-**Color**ful **bio**nic **read**ing **exper**ience **wi**th **Zot**ero. **High**light **verb**s **an**d **nou**ns **i**n **differ**ent **colo**rs.
+An independent, offline-first Zotero 10 PDF reading-assistance extension that combines **part-of-speech (POS) color highlighting** with **adjustable Bionic Reading-style emphasis**, a **Light/Dark theme system with collection inheritance**, and **out-of-the-box English and German NLP support**.
 
-<div align=center><img src="./temp_images/teaser 4.png" width="800px"></img></div>
+> **Independent Fork Disclaimer:** Colorful-Bionic Multilingual for Zotero is an independent derivative of [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic), which itself builds upon [windingwind/bionic-for-zotero](https://github.com/windingwind/bionic-for-zotero). It is **not affiliated with, endorsed by, or an official release of** `DrUsagi` or `windingwind`.
 
-## Personal Usage Recommendations
+<p align="center">
+  <img src="./docs/screenshots/spring-garden-dark.webp" alt="Colorful-Bionic Multilingual in Zotero 10 dark mode using the Spring Garden theme with the native BIO quick panel open" width="900">
+</p>
 
-Based on personal experience, I recommend enabling black Bionic text and verb highlighting. Using verbs as memory anchors in sentences can significantly improve reading speed for individuals with ADHD. Additionally, highlighting only verbs keeps the text clean and less visually overwhelming.
+---
 
-Setting nouns to gray color can further emphasize the distinction between nouns and verbs in certain contexts, helping to further highlight verbs (as well as verbal roots in gerunds and other verb-derived forms). This visual differentiation enhances the reader's ability to quickly identify action elements within text.
+## Key Features
 
-Depending on your reading style, enabling conjunction highlighting can also enhance the reading experience. When you notice longer yellow-highlighted conjunctions (such as "however", "in addition", etc.), they often serve as important markers that help you understand paragraph structure and content flow.
+- **Zotero 10 Native Integration:** Built for Zotero 10 (`10.0`–`10.*`, Firefox 140 ESR / PDF.js 5.7+), using Zotero's native `MenuManager` API and fail-safe Canvas `showText` / `executeOperatorList` hooks with automatic fallback to native PDF rendering.
+- **100% Local Processing:** All text analysis and highlighting run offline inside Zotero. Document text is never sent to external servers or APIs, and no Python runtime or separate model download is required.
+- **English & German Out of the Box:** Supports both English (`compromise@14.22.1`) and German (`de-compromise@0.2.0`) immediately upon installation, with an attachment-level Language Router (`Auto` / `English` / `Deutsch` / `Off`).
+- **POS Coloring & Bionic Emphasis:** Highlights up to six visual categories (**Nouns, Verbs, Conjunctions, Adjectives, Adverbs, Punctuation**) with independent toggles and an adjustable **0%–100% Bionic emphasis ratio** (`0%` = color-only mode; punctuation never participates in word-prefix bolding).
+- **Three-Tier Sparse Inheritance:** Configure settings at **Global → Collection (recursive parent chain) → This PDF (Attachment)** with per-field overrides and reset controls.
+- **Vertical Split View & Live Dark/Light Tracking:** Synchronizes across `_primaryView` and `_secondaryView` and keeps an open **BIO** quick panel aligned with Light/Dark appearance switches.
 
-<div align=center><img src="./temp_images/teaser 5.png" width="800px"></img></div>
+---
 
-## 🧩 Outline
+## Color Themes
 
-[🧐 What is this?](#-what-is-this)
+Colorful-Bionic Multilingual includes **five built-in themes**, each with dedicated **Light** and **Dark** palettes calibrated for Zotero's standard white page and dark PDF canvas (`#2E3440`). Users can:
 
-[👋 Install](#-install)
+- Choose among **Golden Meadow** *(default)*, **Spring Garden**, **Nord**, **Catppuccin**, and **Solarized**.
+- Edit **Light** and **Dark** palettes independently.
+- Enable or disable each of the six visual categories individually.
+- Adjust the **Bionic emphasis ratio** (`0%`–`100%`).
+- Apply overrides at the **Global**, **Collection**, or **This PDF (Attachment)** level.
+- Customize any category color with the native color picker, or create, rename, and import/export custom JSON themes.
 
-[😎 Quick start](#-quick-start)
+<p align="center">
+  <img src="./docs/assets/theme-palettes-light.svg" alt="Light mode theme palettes for Golden Meadow, Spring Garden, Nord, Catppuccin, and Solarized across Nouns, Verbs, Conjunctions, Adjectives, Adverbs, and Punctuation" width="900">
+</p>
 
-[📝 Changelog](#-changelog)
+<p align="center">
+  <img src="./docs/assets/theme-palettes-dark.svg" alt="Dark mode theme palettes for Golden Meadow, Spring Garden, Nord, Catppuccin, and Solarized across Nouns, Verbs, Conjunctions, Adjectives, Adverbs, and Punctuation" width="900">
+</p>
 
-[🔧 Development](#-development)
+> Both SVG cards are generated directly from `src/theme/schema.ts` via [`scripts/generate-theme-palettes.mjs`](./scripts/generate-theme-palettes.mjs).
 
-[🔔 Disclaimer](#-disclaimer)
+---
 
-[🙏 Acknowledgements](#-acknowledgements)
+## Language Support
 
-[🤗 Contributors](#-contributors)
+### English (`compromise@14.22.1`, MIT)
+Out-of-the-box local English POS tagging across all six visual categories with multi-word discourse marker handling and bounded sentence caching.
 
-## 🧐 What is this?
+<p align="center">
+  <img src="./docs/screenshots/nord-light-english-paper.webp" alt="English academic PDF highlighted with the Nord light theme and BIO quick panel in Zotero 10" width="900">
+</p>
+<p align="center"><sub>Displayed article: Boutwell et al. (2017), <em>PLOS ONE</em> 12(8): e0183356, DOI: <code>10.1371/journal.pone.0183356</code>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. See <a href="./docs/screenshots/ATTRIBUTION.md">docs/screenshots/ATTRIBUTION.md</a>.</sub></p>
 
-Colorful Bionic is a Zotero plugin that implements a colorful bionic reading experience in the Zotero reader. It highlights verbs nouns and conjunction in different colors to enhance reading comprehension.
+### German (`de-compromise@0.2.0`, MIT)
+Out-of-the-box local German POS tagging using the lightweight, rule-based `de-compromise@0.2.0` engine through `DeCompromiseGermanAdapter`. **No privately trained model weights or restricted training corpora are included.** Pure English reading never initializes the German adapter.
 
-### Technical Implementation and Limitations
+<p align="center">
+  <img src="./docs/screenshots/spring-garden-light.webp" alt="German sample PDF highlighted out of the box with the Spring Garden light theme in Zotero 10" width="900">
+</p>
 
-This plugin uses the **compromise** package for part-of-speech recognition. Due to the limitations of this package, which doesn't support syntactic parsing of grammatical structures, it may not accurately identify various gerunds, verb transformations, etc. While other larger NLP packages might offer better parsing accuracy, they are constrained by Zotero's extension installation environment. For example, Stanford's Stanza package would require mounting a server on the system, making it complex to install and call from Zotero, and it would process PDFs much more slowly.
+### Custom Color Editing
+Adjust individual category colors live using the native OS color picker without re-running NLP analysis.
 
-I have also experimented with Wink NLP, but found that its parsing results were not significantly different from compromise. Consequently, this package's verb recognition is not perfectly accurate and may include some omissions or incorrect annotations. However, the verbs that are highlighted still generally provide important information. I believe they remain crucial parts of sentences, and readers should be able to understand entire sentences by focusing primarily on these highlighted verbs.
+<p align="center">
+  <img src="./docs/screenshots/custom-color-picker.webp" alt="Live category color customization using the native color picker with the Catppuccin light theme" width="900">
+</p>
 
-As someone with severe ADHD, I find that this functionality significantly aids my reading process, making it easier to focus on and comprehend text.
+<details>
+  <summary><strong>Screenshot Gallery (More Themes &amp; Mixed-Language Views)</strong></summary>
+  <br>
+  <p align="center">
+    <img src="./docs/screenshots/golden-meadow-dark.webp" alt="Golden Meadow default theme in Zotero 10 dark mode on a German sample PDF" width="860"><br>
+    <sub>Golden Meadow (default theme, Dark mode)</sub>
+  </p>
+  <p align="center">
+    <img src="./docs/screenshots/catppuccin-light.webp" alt="Catppuccin light theme on a mixed German and English sample PDF" width="860"><br>
+    <sub>Catppuccin (Light mode, mixed German/English text)</sub>
+  </p>
+  <p align="center">
+    <img src="./docs/screenshots/solarized-dark-mixed-language.webp" alt="Solarized dark theme on a mixed German and English sample PDF" width="860"><br>
+    <sub>Solarized (Dark mode, mixed German/English text)</sub>
+  </p>
+</details>
 
-### What is bionic reading?
+---
 
-Bionic Reading is a reading method designed to make it easier and faster to comprehend text by guiding the reader's eyes through bolded initial letters of words. This technique emphasizes the beginning of each word, allowing the brain to "fill in" the rest of the word and phrase intuitively, leveraging cognitive shortcuts.
+## Configuration Scopes
 
-**A**s **sho**wn **i**n **th**is **sent**ence, **t**he **bol**ded **init**ial **lett**ers **o**f **ea**ch **wo**rd **a**re **us**ed **t**o **gui**de **t**he **read**er's **ey**es **thro**ugh **t**he **te**xt, **mak**ing **i**t **eas**ier **t**o **compr**ehend.
+| Scope | Effect |
+| --- | --- |
+| **Global** | Baseline theme and defaults across your Zotero library (sparse config; built-in themes start with Nouns, Verbs, and Conjunctions enabled at `50%` Bionic emphasis). |
+| **Collection** | Overrides inherited recursively along parent → child collections using the session reading context. |
+| **This PDF (Attachment)** | Per-document overrides stored independently of Zotero's bibliographic metadata (never mutates item fields). |
 
-### Why bionic reading works/doesn't work?
+---
 
-The effectiveness of Bionic Reading is a subject of ongoing debate, largely because it depends on individual differences in reading habits, cognitive processing, and preferences.
+## Compatibility
 
-Want to know more? Check out the latest research on [Google Scholar](https://scholar.google.com/scholar?q=bionic%20reading).
+| Requirement | Supported Range |
+| --- | --- |
+| **Zotero** | `10.0` – `10.*` (verified on Zotero **`10.0.12`**; older Zotero 7/8 builds are not tested or claimed) |
+| **PDF Reader** | Standard Zotero PDF Reader (single view & vertical split view, Light & Dark page appearance) |
+| **Zotero Reading Mode** | **Not supported** (explicitly excluded and automatically bypassed) |
+| **External Runtimes** | None required (no Python, Node.js, or external NLP service at runtime) |
 
-## 👋 Install
+---
 
-- Download the plugin (.xpi file) from below.
+## Installation, Manual Updates & Uninstallation
 
-  - [Latest Stable](https://github.com/DrUsagi/Colorful-Bionic/releases/latest)
-  - [All Releases](https://github.com/DrUsagi/Colorful-Bionic/releases)
+> **Conflict Warning (Other Colorful-Bionic Variants):** Do **not** keep two Colorful-Bionic or Bionic-for-Zotero plugins enabled at the same time. Both patch PDF.js `CanvasGraphics.showText`. Colorful-Bionic Multilingual uses its own patch owner ID (`colorful-bionic-multilingual:showText:v1`) and refuses to overwrite or uninstall another variant's active patch—disable any older variant before enabling this extension.
 
-  _Note_: If you're using Firefox as your browser, right-click the `.xpi` and select "Save As.."
+### Installation
+1. Download `colorful-bionic-multilingual-1.2.0.xpi` and verify its SHA-256 checksum (`SHA256SUMS.txt` when published on GitHub Releases).
+2. In Zotero 10, open **Tools → Plugins**.
+3. Click the gear icon and choose **Install Add-on From File…**.
+4. Select the `.xpi` file, restart Zotero if prompted, open a PDF, and click the **BIO** toolbar button.
 
-- In Zotero click `Tools` in the top menu bar and then click `Plugins`
-- Go to the Extensions page and then click the gear icon in the top right.
-- Select `Install Add-on from file`.
-- Browse to where you downloaded the `.xpi` file and select it.
-- Finish!
+### Manual Updates
+This release uses a **manual update policy** (no automatic GitHub updates, no auto-download, no telemetry). Because Zotero 10 requires a syntactically valid `https://` `applications.zotero.update_url` field in `manifest.json`, this package uses the RFC 6761 reserved non-resolvable placeholder `https://colorful-bionic-multilingual.invalid/update.json`. To update, download a verified new `.xpi` manually and install it over the existing version.
 
-## 😎 Quick start
+### Uninstallation
+Disable or remove **Colorful-Bionic Multilingual** in **Tools → Plugins** and reopen any open PDF tabs. Native PDF.js rendering is restored without altering PDFs, annotations, notes, or your Zotero database.
 
-1. Open a PDF in the Zotero reader.
-2. The PDF will be displayed in bionic reading mode by default.
-3. To toggle bionic reading mode and other features, use the `Bio` menu in the top menu bar or the BIO button in the toolbar.
-4. You can highlight verbs and nouns in different colors to enhance comprehension.
+---
 
-## 📝 Changelog
+## Known Limitations
 
-### v1.1 (April 11, 2025)
+- **Lightweight German NLP Engine (`de-compromise@0.2.0`):** The default German engine is a compact, rule-based POS tagger—not a full syntactic parser. Separable verbs, compound words, tokenization boundaries, and context-dependent ambiguities can be misclassified. Observed examples in testing include:
+  - `Sowohl` in correlative `Sowohl ... als auch` tagged as `Noun`.
+  - Rare/idiomatic separable particle `fehl` (`schlägt fehl`) tagged as `Adverb` instead of `PTKVZ`/`verb`.
+  - Adverbial present participle `anschließend` tagged as `Verb`/`Participle`.
+  - Temporal adverbs such as `heute` and `morgen` tagged as `Date` (`other`).
+  - Raw legal symbol `§` tagged as `Adverb` (guarded to `PUNCT`/`other` by the adapter).
+- **English POS Accuracy (`compromise@14.22.1`):** Complex syntactic ambiguities, mathematical formulas, and OCR errors may occasionally be mistagged.
+- **Zotero Reading Mode:** Intentionally unsupported and bypassed.
+- **Preferences Global Color Pickers:** Global color pickers in Preferences edit the Light palette; use the Reader **BIO** quick panel to edit Light and Dark palettes independently.
+- **Non-Latin Scripts:** CJK scripts (`zh-CN,zh-TW,ja-JP,ko-KR`) are disabled by default via `disableForLanguages`.
+- **Single-Version Ownership:** Simultaneous active rendering by two Colorful-Bionic plugins on the same PDF window is intentionally not supported.
 
-#### New Features and Improvements
-- **Enhanced UI**: Redesigned BIO button display to show active features with their respective colors (V for verbs, N for nouns, C for conjunctions, P for punctuation)
-- **Color Memory**: Colors are now saved per document, allowing different PDFs to have custom color settings
-- **Improved Menu Positioning**: Menu now appears to the left of the BIO button to avoid overlapping with the sidebar
-- **Punctuation Enhancement**: Added bold punctuation feature with size adjustment and color highlighting, making it easier to identify sentence boundaries
-- **Expanded Color Options**: More color choices are now available for each part of speech highlighting, giving users greater customization flexibility
-- **Sentence Boundary Recognition**: Enhanced comma and period highlighting helps readers better identify sentence structures and boundaries
-- **State Persistence**: All settings (including punctuation bold state) are now properly saved and restored per document
-- **Visual Indicator**: BIO button now shows status indicators with appropriate styling (color and bold) based on active features
+---
 
-#### Bug Fixes
-- Fixed punctuation bold settings not being remembered between sessions
-- Fixed menu overlap issues with sidebar content
-- Fixed color settings not being preserved when reopening documents
+## Custom Local NLP Engine (Developer Extension)
 
-## 🔧 Development
+This release does **not** allow end users to import arbitrary model files via a GUI, and includes no dynamic code loader or training platform.
 
-This plugin is built based on the [Zotero Plugin Template](https://github.com/windingwind/zotero-plugin-template). See the setup and debug details there.
+**Developers** who want to integrate a self-trained model or another NLP engine can implement the `LanguageAdapter` interface (`src/nlp/types.ts`), wire it through `createGermanAdapter` in `LanguageRuntimeManager`, and rebuild the `.xpi` from source. Full contract, UTF-16 offset rules, minimal example, and licensing responsibilities are documented in **[docs/CUSTOM_NLP_ADAPTER.md](./docs/CUSTOM_NLP_ADAPTER.md)** and **[GERMAN_MODEL_GUIDE.md](./GERMAN_MODEL_GUIDE.md)**.
 
-To start, run
+---
 
-```bash
-git clone https://github.com/DrUsagi/Colorful-Bionic.git
-cd Colorful-Bionic
-npm install
-npm run build
-```
+## Building From Source & Contributing
 
-The plugin is built to `./builds/*.xpi`.
+See **[BUILD.md](./BUILD.md)** for full reproducible build instructions (`npm ci`, `npx tsc --noEmit`, `npm test`, and deterministic `SOURCE_DATE_EPOCH` packaging via `npm run build:public`).
 
-## 🔔 Disclaimer
+Contributions (bug reports, documentation improvements, rule fixes, or tests) are welcome once the repository is public. Please never include copyrighted PDFs, personal paths, credentials, or uncleared model weights in issues or pull requests.
 
-Use this code under AGPL. No warranties are provided. Keep the laws of your locality in mind!
+---
 
-## 🙏 Acknowledgements
+## Attribution, License & AI-Assisted Development Disclosure
 
-Colorful Bionic is a modified version based on Bionic for Zotero plugin [Bionic for Zotero](https://github.com/windingwind/bionic-for-zotero) developed by [windingwind](https://github.com/windingwind). 
-Special thanks to windingwind for his contribution and pioneering work, which made this enhanced version possible. While the original plugin provides basic Bionic reading functionality, this version adds features like colorful part-of-speech highlighting.
-
-Colorful Bionic是在[windingwind](https://github.com/windingwind)开发的[Bionic for Zotero](https://github.com/windingwind/bionic-for-zotero)插件基础上修改而来的。在此特别感谢windingwind的贡献和开创性工作，使这个增强版本得以实现。原插件提供了基本的Bionic阅读功能，而本版本增加了多彩词性高亮等功能。
-
-## 🤗 Contributors
-
-- DrUsagi (Current Maintainer)
-- [windingwind](https://github.com/windingwind) (Original Author of Bionic for Zotero)
+- **License:** [GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)](./LICENSE). Built-in runtime dependencies (`compromise`, `de-compromise`, `efrt`, `suffix-thumb`, `zotero-plugin-toolkit`) are `MIT`-licensed; verbatim copyright notices and full license texts are bundled inside the `.xpi` in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
+- **Upstream Projects:**
+  - [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic) (`v1.1.0`, commit `e82cd91c62811be9c2f69f026caa570bcf3f7b24`) by DrUsagi (Shaohui Wang)
+  - [windingwind/bionic-for-zotero](https://github.com/windingwind/bionic-for-zotero) by windingwind
+- **Copyright & Notices:** See [COPYRIGHT.md](./COPYRIGHT.md), [NOTICE.md](./NOTICE.md), and [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md).
+- **Screenshot Attribution:** See [docs/screenshots/ATTRIBUTION.md](./docs/screenshots/ATTRIBUTION.md).
+- **Maintainer & AI-Assisted Development Disclosure:** Maintained by [`MysanLanchi`](https://github.com/MysanLanchi) (*Carbon-based Small Model*). Substantial portions of this fork's Zotero 10 adaptation, PDF text-planning architecture, theme system, German adapter integration, automated tests, audits, and documentation were drafted or refined with AI coding and review tools under direct human maintainer specification, supervision, code review, and manual acceptance testing. Legal copyright for maintainer contributions remains strictly with the natural-person maintainer `MysanLanchi`; AI tools are not natural-person copyright holders (see [COPYRIGHT.md](./COPYRIGHT.md)).

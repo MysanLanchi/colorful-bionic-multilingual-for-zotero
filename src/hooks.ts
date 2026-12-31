@@ -1,10 +1,15 @@
 import { config } from "../package.json";
-import { initMenus } from "./modules/menu";
+import { initMenus, unInitMenus } from "./modules/menu";
 import { initPreferencePane } from "./modules/preferences";
 import { initSettings, unInitSettings } from "./modules/settings";
 import { initReader, refreshReaders, unInitReader } from "./modules/reader";
+import { getThemeRuntime } from "./theme/runtime";
+import { getLanguageRuntime } from "./modules/languageRuntime";
 import { initLocale } from "./utils/locale";
+import { migrateLegacyPrefs } from "./utils/migration";
 import { showRestartDialog } from "./utils/window";
+
+let unsubscribeThemeChange: (() => void) | null = null;
 
 async function onStartup() {
   await Promise.all([
@@ -14,6 +19,24 @@ async function onStartup() {
   ]);
 
   ztoolkit.log("插件启动...");
+
+  migrateLegacyPrefs(Zotero.Prefs, config.prefsPrefix);
+
+  const runtime = getThemeRuntime();
+  runtime.init();
+  // Expose the SINGLE ThemeRuntimeManager instance on addon.api so the native
+  // Preferences window shares state directly with zero duplicate singletons.
+  addon.api = {
+    themeRuntime: runtime,
+    languageRuntime: getLanguageRuntime(),
+  };
+
+  if (unsubscribeThemeChange) {
+    unsubscribeThemeChange();
+  }
+  unsubscribeThemeChange = runtime.onDidChange(() => {
+    void onRefreshReaders();
+  });
 
   initLocale();
 
@@ -42,6 +65,13 @@ async function onMainWindowUnload(
 ): Promise<void> { }
 
 function onShutdown(): void {
+  if (unsubscribeThemeChange) {
+    unsubscribeThemeChange();
+    unsubscribeThemeChange = null;
+  }
+
+  unInitMenus();
+
   unInitSettings();
 
   unInitReader();
@@ -49,16 +79,12 @@ function onShutdown(): void {
   ztoolkit.unregisterAll();
   // Remove addon object
   addon.data.alive = false;
-  delete Zotero[config.addonInstance];
+  delete (Zotero as unknown as Record<string, unknown>)[config.addonInstance];
 }
 
-const onRefreshReaders = async () => {
+const onRefreshReaders = async (readers?: _ZoteroTypes.ReaderInstance[]) => {
   ztoolkit.log("触发刷新阅读器...");
-  await refreshReaders();
-
-  // 重新初始化阅读器，确保事件监听器正确应用
-  ztoolkit.log("重新初始化阅读器...");
-  initReader();
+  await refreshReaders(readers);
 };
 
 const onShowRestartDialog = showRestartDialog;

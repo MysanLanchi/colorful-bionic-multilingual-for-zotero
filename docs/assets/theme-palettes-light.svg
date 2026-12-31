@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 484" width="920" height="484" role="img" aria-labelledby="title-light desc-light">
+  <title id="title-light">Colorful-Bionic Multilingual — Light Mode Theme Palettes</title>
+  <desc id="desc-light">Approved light palette HEX values for Golden Meadow, Spring Garden, Nord, Catppuccin, and Solarized across Nouns, Verbs, Conjunctions, Adjectives, Adverbs, and Punctuation.</desc>
+  <rect x="0.75" y="0.75" width="918.5" height="482.5" rx="14" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5"/>
+  <text x="28" y="40" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" fill="#111827">Light Mode Theme Palettes</text>
+  <text x="28" y="60" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" fill="#4B5563">Standard White Canvas (#FFFFFF) · 5 built-in themes · 6 visual categories</text>
+  <text x="28" y="78" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="0.04em" fill="#6B7280">THEME</text>
+  <text x="247" y="78" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#374151">Nouns</text>
+  <text x="365" y="78" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#374151">Verbs</text>
+  <text x="483" y="78" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#374151">Conjunctions</text>
+  <text x="601" y="78" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#374151">Adjectives</text>
+  <text x="719" y="78" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#374151">Adverbs</text>
+  <text x="837" y="78" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#374151">Punctuation</text>
+  <text x="28" y="117" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#111827">Golden Meadow</text>
+  <text x="28" y="134" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#6B7280">default</text>
+  <g>
+    <rect x="194" y="90" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="200" y="96" width="94" height="28" rx="5" fill="#33658A"/>
+    <text x="247" y="114" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="247" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#33658A</text>
+  </g>
+  <g>
+    <rect x="312" y="90" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="318" y="96" width="94" height="28" rx="5" fill="#C64D0D"/>
+    <text x="365" y="114" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="365" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#C64D0D</text>
+  </g>
+  <g>
+    <rect x="430" y="90" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="436" y="96" width="94" height="28" rx="5" fill="#647C40"/>
+    <text x="483" y="114" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="483" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#647C40</text>
+  </g>
+  <g>
+    <rect x="548" y="90" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="554" y="96" width="94" height="28" rx="5" fill="#5CAEB4"/>
+    <text x="601" y="114" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="601" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#5CAEB4</text>
+  </g>
+  <g>
+    <rect x="666" y="90" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="672" y="96" width="94" height="28" rx="5" fill="#9E690A"/>
+    <text x="719" y="114" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="719" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#9E690A</text>
+  </g>
+  <g>
+    <rect x="784" y="90" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="790" y="96" width="94" height="28" rx="5" fill="#6B7280"/>
+    <text x="837" y="114" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="837" y="139" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#6B7280</text>
+  </g>
+  <line x1="28" y1="157" x2="892" y2="157" stroke="#F0F2F5" stroke-width="1"/>
+  <text x="28" y="191" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#111827">Spring Garden</text>
+  <text x="28" y="208" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#6B7280">id: gruvbox</text>
+  <g>
+    <rect x="194" y="164" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="200" y="170" width="94" height="28" rx="5" fill="#4C7E6D"/>
+    <text x="247" y="188" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="247" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#4C7E6D</text>
+  </g>
+  <g>
+    <rect x="312" y="164" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="318" y="170" width="94" height="28" rx="5" fill="#BC4B51"/>
+    <text x="365" y="188" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="365" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#BC4B51</text>
+  </g>
+  <g>
+    <rect x="430" y="164" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="436" y="170" width="94" height="28" rx="5" fill="#5A7E3A"/>
+    <text x="483" y="188" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="483" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#5A7E3A</text>
+  </g>
+  <g>
+    <rect x="548" y="164" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="554" y="170" width="94" height="28" rx="5" fill="#B55B0C"/>
+    <text x="601" y="188" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="601" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#B55B0C</text>
+  </g>
+  <g>
+    <rect x="666" y="164" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="672" y="170" width="94" height="28" rx="5" fill="#887409"/>
+    <text x="719" y="188" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="719" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#887409</text>
+  </g>
+  <g>
+    <rect x="784" y="164" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="790" y="170" width="94" height="28" rx="5" fill="#6E757D"/>
+    <text x="837" y="188" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="837" y="213" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#6E757D</text>
+  </g>
+  <line x1="28" y1="231" x2="892" y2="231" stroke="#F0F2F5" stroke-width="1"/>
+  <text x="28" y="265" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#111827">Nord</text>
+  <text x="28" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#6B7280">id: nord</text>
+  <g>
+    <rect x="194" y="238" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="200" y="244" width="94" height="28" rx="5" fill="#4E77AA"/>
+    <text x="247" y="262" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="247" y="287" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#4E77AA</text>
+  </g>
+  <g>
+    <rect x="312" y="238" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="318" y="244" width="94" height="28" rx="5" fill="#C24F5A"/>
+    <text x="365" y="262" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="365" y="287" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#C24F5A</text>
+  </g>
+  <g>
+    <rect x="430" y="238" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="436" y="244" width="94" height="28" rx="5" fill="#BE5432"/>
+    <text x="483" y="262" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="483" y="287" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#BE5432</text>
+  </g>
+  <g>
+    <rect x="548" y="238" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="554" y="244" width="94" height="28" rx="5" fill="#317D93"/>
+    <text x="601" y="262" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="601" y="287" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#317D93</text>
+  </g>
+  <g>
+    <rect x="666" y="238" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="672" y="244" width="94" height="28" rx="5" fill="#5C7D41"/>
+    <text x="719" y="262" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="719" y="287" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#5C7D41</text>
+  </g>
+  <g>
+    <rect x="784" y="238" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="790" y="244" width="94" height="28" rx="5" fill="#647080"/>
+    <text x="837" y="262" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="837" y="287" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#647080</text>
+  </g>
+  <line x1="28" y1="305" x2="892" y2="305" stroke="#F0F2F5" stroke-width="1"/>
+  <text x="28" y="339" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#111827">Catppuccin</text>
+  <text x="28" y="356" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#6B7280">id: catppuccin</text>
+  <g>
+    <rect x="194" y="312" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="200" y="318" width="94" height="28" rx="5" fill="#1E66F5"/>
+    <text x="247" y="336" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="247" y="361" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#1E66F5</text>
+  </g>
+  <g>
+    <rect x="312" y="312" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="318" y="318" width="94" height="28" rx="5" fill="#D20F39"/>
+    <text x="365" y="336" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="365" y="361" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#D20F39</text>
+  </g>
+  <g>
+    <rect x="430" y="312" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="436" y="318" width="94" height="28" rx="5" fill="#A36611"/>
+    <text x="483" y="336" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="483" y="361" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#A36611</text>
+  </g>
+  <g>
+    <rect x="548" y="312" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="554" y="318" width="94" height="28" rx="5" fill="#328421"/>
+    <text x="601" y="336" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="601" y="361" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#328421</text>
+  </g>
+  <g>
+    <rect x="666" y="312" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="672" y="318" width="94" height="28" rx="5" fill="#8839EF"/>
+    <text x="719" y="336" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="719" y="361" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#8839EF</text>
+  </g>
+  <g>
+    <rect x="784" y="312" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="790" y="318" width="94" height="28" rx="5" fill="#6F7389"/>
+    <text x="837" y="336" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="837" y="361" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#6F7389</text>
+  </g>
+  <line x1="28" y1="379" x2="892" y2="379" stroke="#F0F2F5" stroke-width="1"/>
+  <text x="28" y="413" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="650" fill="#111827">Solarized</text>
+  <text x="28" y="430" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" fill="#6B7280">id: solarized</text>
+  <g>
+    <rect x="194" y="386" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="200" y="392" width="94" height="28" rx="5" fill="#1D79BA"/>
+    <text x="247" y="410" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="247" y="435" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#1D79BA</text>
+  </g>
+  <g>
+    <rect x="312" y="386" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="318" y="392" width="94" height="28" rx="5" fill="#DC322F"/>
+    <text x="365" y="410" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="365" y="435" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#DC322F</text>
+  </g>
+  <g>
+    <rect x="430" y="386" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="436" y="392" width="94" height="28" rx="5" fill="#C28635"/>
+    <text x="483" y="410" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="483" y="435" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#C28635</text>
+  </g>
+  <g>
+    <rect x="548" y="386" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="554" y="392" width="94" height="28" rx="5" fill="#6B7A08"/>
+    <text x="601" y="410" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="601" y="435" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#6B7A08</text>
+  </g>
+  <g>
+    <rect x="666" y="386" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="672" y="392" width="94" height="28" rx="5" fill="#666BC5"/>
+    <text x="719" y="410" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="719" y="435" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#666BC5</text>
+  </g>
+  <g>
+    <rect x="784" y="386" width="106" height="60" rx="8" fill="#F9FAFB" stroke="#E5E7EB" stroke-width="1"/>
+    <rect x="790" y="392" width="94" height="28" rx="5" fill="#61777F"/>
+    <text x="837" y="410" text-anchor="middle" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">Aa</text>
+    <text x="837" y="435" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5" font-weight="600" fill="#1F2937">#61777F</text>
+  </g>
+  <text x="28" y="470" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10.5" fill="#6B7280">Generated directly from src/theme/schema.ts · Default enabled: Nouns, Verbs, Conjunctions (50% Bionic emphasis)</text>
+</svg>

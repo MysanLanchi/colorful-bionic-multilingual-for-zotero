@@ -1,28 +1,68 @@
 import { getPrefJSON, getPref, setPref } from "./prefs";
+import {
+  clearSparseOverride,
+  resolveSparseBoolean,
+  resolveSparseString,
+  writeSparseBoolean,
+  writeSparseString,
+  type ColorKey,
+  type HighlightKey,
+  type SparsePrefStore,
+} from "./itemPrefOverrides";
 
-export { getCurrentItemStatus, toggleCurrentItemStatus, getHighlightStatus, setHighlightStatus, getItemColorSetting, setItemColorSetting };
+export {
+  getCurrentItemStatus,
+  toggleCurrentItemStatus,
+  getHighlightStatus,
+  setHighlightStatus,
+  clearItemHighlightOverride,
+  getItemColorSetting,
+  setItemColorSetting,
+  clearItemColorOverride,
+  clearItemOverrides,
+};
+
+const zoteroPrefStore: SparsePrefStore = {
+  getJSON: (key) => getPrefJSON(key) || {},
+  setJSON: (key, value) => setPref(key, JSON.stringify(value)),
+};
+
+function getGlobalHighlightDefault(type: HighlightKey): boolean {
+  switch (type) {
+    case 'verbs':
+      return Boolean(getPref("highlightVerbs"));
+    case 'nouns':
+      return Boolean(getPref("highlightNouns"));
+    case 'conjunctions':
+      return Boolean(getPref("highlightConjunctions"));
+    case 'punctuation':
+      return Boolean(getPref("highlightPunctuation"));
+    case 'punctuationBold':
+      return Boolean(getPref("punctuationBold"));
+    default:
+      return false;
+  }
+}
 
 function getCurrentItemStatus(itemID: number): boolean {
   const bionicTemporaryData = getPrefJSON("bionicTemporaryData") || {};
-  let currentStatus = bionicTemporaryData[itemID];
-  if (currentStatus === undefined) {
-    // 如果是无效的itemID，返回false
-    if (itemID === -1) {
-      return false;
-    }
-    // 获取文章语言设置
-    const item = Zotero.Items.get(itemID);
-    if (!item) {
-      return false;
-    }
-    const topLevelItem = Zotero.Items.getTopLevel([item])[0];
-    if (isDisabledLanguage(topLevelItem.getField("language"))) {
-      return false;
-    }
-    // 使用全局设置作为默认值
-    currentStatus = bionicTemporaryData[itemID] || false;
+  const explicit = bionicTemporaryData[itemID];
+  if (typeof explicit === "boolean") {
+    return explicit;
   }
-  return currentStatus;
+  if (itemID === -1) {
+    return false;
+  }
+  const item = Zotero.Items.get(itemID);
+  if (!item) {
+    return false;
+  }
+  const topLevelItem = Zotero.Items.getTopLevel([item])[0];
+  if (topLevelItem && isDisabledLanguage(topLevelItem.getField("language") || "")) {
+    return false;
+  }
+  // Respect global default preference when item has no explicit override
+  return Boolean(getPref("enableBionicReader"));
 }
 
 function isDisabledLanguage(lang: string): boolean {
@@ -41,131 +81,92 @@ function isDisabledLanguage(lang: string): boolean {
 }
 
 function toggleCurrentItemStatus(itemID: number): void {
-  // 如果是无效的itemID，不执行任何操作
   if (itemID === -1) {
     return;
   }
-  
+
   const bionicTemporaryData = getPrefJSON("bionicTemporaryData") || {};
-  let currentStatus = bionicTemporaryData[itemID];
-  if (currentStatus === undefined) {
-    currentStatus = false;
-  }
-  bionicTemporaryData[itemID] = !currentStatus;
+  // Use effective status (respecting global default) rather than assuming false
+  const effectiveStatus = getCurrentItemStatus(itemID);
+  bionicTemporaryData[itemID] = !effectiveStatus;
   setPref("bionicTemporaryData", JSON.stringify(bionicTemporaryData));
 
-  // 只刷新与当前itemID相关的阅读器
-  const readersToRefresh = Zotero.Reader._readers.filter((reader) => reader.itemID === itemID);
-  // 调用刷新函数，不传递参数，让它刷新所有阅读器
-  addon.hooks.onRefreshReaders();
+  // Refresh only readers showing this itemID when available
+  const readersToRefresh = Zotero.Reader._readers.filter(
+    (reader) => reader.itemID === itemID,
+  );
+  addon.hooks.onRefreshReaders(
+    readersToRefresh.length > 0 ? readersToRefresh : undefined,
+  );
 }
 
 /**
- * 获取当前文章的词性标注状态
+ * 获取当前文章的词性标注状态（只读、稀疏继承：未设置字段动态继承全局偏好，不写入偏好设置）
  */
-function getHighlightStatus(itemID: number, type: 'verbs' | 'nouns' | 'conjunctions' | 'punctuation' | 'punctuationBold'): boolean {
-  // 如果是无效的itemID，返回false
-  if (itemID === -1) {
-    return false;
-  }
-
-  const highlightData = getPrefJSON("highlightData") || {};
-  if (!highlightData[itemID]) {
-    highlightData[itemID] = {
-      verbs: false,
-      nouns: false,
-      conjunctions: false,
-      punctuation: false,
-      punctuationBold: false
-    };
-  }
-  
-  // 如果是旧数据没有punctuationBold字段，则初始化为false
-  if (highlightData[itemID][type] === undefined) {
-    highlightData[itemID][type] = false;
-    setPref("highlightData", JSON.stringify(highlightData));
-  }
-  
-  return highlightData[itemID][type];
+function getHighlightStatus(itemID: number, type: HighlightKey): boolean {
+  return resolveSparseBoolean(
+    zoteroPrefStore,
+    "highlightData",
+    itemID,
+    type,
+    () => getGlobalHighlightDefault(type),
+  );
 }
 
 /**
- * 设置当前文章的词性标注状态
+ * 设置当前文章的词性标注状态（稀疏覆盖：仅持久化用户显式修改的单个字段）
  */
-function setHighlightStatus(itemID: number, type: 'verbs' | 'nouns' | 'conjunctions' | 'punctuation' | 'punctuationBold', status: boolean): void {
-  // 如果是无效的itemID，不执行任何操作
-  if (itemID === -1) {
-    return;
-  }
-
-  const highlightData = getPrefJSON("highlightData") || {};
-  if (!highlightData[itemID]) {
-    highlightData[itemID] = {
-      verbs: false,
-      nouns: false,
-      conjunctions: false,
-      punctuation: false,
-      punctuationBold: false
-    };
-  }
-  highlightData[itemID][type] = status;
-  setPref("highlightData", JSON.stringify(highlightData));
+function setHighlightStatus(itemID: number, type: HighlightKey, status: boolean): void {
+  writeSparseBoolean(zoteroPrefStore, "highlightData", itemID, type, status);
 }
 
 /**
- * 获取当前文章的词性颜色设置
+ * 清除单篇文献的高亮覆盖（未指定字段则清除该文献全部高亮覆盖），恢复继承全局默认（供 Phase 3 使用）
  */
-function getItemColorSetting(itemID: number, type: 'verb' | 'noun' | 'conjunction' | 'punctuation'): string {
-  // 如果是无效的itemID，返回默认颜色
-  if (itemID === -1) {
-    return getDefaultColor(type);
-  }
-
-  const colorData = getPrefJSON("colorData") || {};
-  if (!colorData[itemID]) {
-    colorData[itemID] = {
-      verb: getDefaultColor('verb'),
-      noun: getDefaultColor('noun'),
-      conjunction: getDefaultColor('conjunction'),
-      punctuation: getDefaultColor('punctuation')
-    };
-  }
-  
-  // 如果是旧数据没有特定颜色字段，则初始化为默认值
-  if (colorData[itemID][type] === undefined) {
-    colorData[itemID][type] = getDefaultColor(type);
-    setPref("colorData", JSON.stringify(colorData));
-  }
-  
-  return colorData[itemID][type];
+function clearItemHighlightOverride(itemID: number, type?: HighlightKey): void {
+  clearSparseOverride(zoteroPrefStore, "highlightData", itemID, type);
 }
 
 /**
- * 设置当前文章的词性颜色设置
+ * 获取当前文章的词性颜色设置（只读、稀疏继承：未设置字段动态继承全局偏好，不写入偏好设置）
  */
-function setItemColorSetting(itemID: number, type: 'verb' | 'noun' | 'conjunction' | 'punctuation', color: string): void {
-  // 如果是无效的itemID，不执行任何操作
-  if (itemID === -1) {
-    return;
-  }
+function getItemColorSetting(itemID: number, type: ColorKey): string {
+  return resolveSparseString(
+    zoteroPrefStore,
+    "colorData",
+    itemID,
+    type,
+    () => getDefaultColor(type),
+  );
+}
 
-  const colorData = getPrefJSON("colorData") || {};
-  if (!colorData[itemID]) {
-    colorData[itemID] = {
-      verb: getDefaultColor('verb'),
-      noun: getDefaultColor('noun'),
-      conjunction: getDefaultColor('conjunction'),
-      punctuation: getDefaultColor('punctuation')
-    };
-  }
-  colorData[itemID][type] = color;
-  setPref("colorData", JSON.stringify(colorData));
+/**
+ * 设置当前文章的词性颜色设置（稀疏覆盖：仅持久化用户显式修改的单个字段）
+ */
+function setItemColorSetting(itemID: number, type: ColorKey, color: string): void {
+  writeSparseString(zoteroPrefStore, "colorData", itemID, type, color);
+}
+
+/**
+ * 清除单篇文献的颜色覆盖（未指定字段则清除该文献全部颜色覆盖），恢复继承全局默认（供 Phase 3 使用）
+ */
+function clearItemColorOverride(itemID: number, type?: ColorKey): void {
+  clearSparseOverride(zoteroPrefStore, "colorData", itemID, type);
+}
+
+/**
+ * 清除单篇文献全部高亮、颜色与单篇开关覆盖，恢复全面继承全局默认（供 Phase 3 使用）
+ */
+function clearItemOverrides(itemID: number): void {
+  clearItemHighlightOverride(itemID);
+  clearItemColorOverride(itemID);
+  clearSparseOverride(zoteroPrefStore, "bionicTemporaryData", itemID);
 }
 
 /**
  * 获取默认颜色设置
  */
-function getDefaultColor(type: 'verb' | 'noun' | 'conjunction' | 'punctuation'): string {
+function getDefaultColor(type: ColorKey): string {
   switch (type) {
     case 'verb':
       return String(getPref("verbHighlightColor") || "#FF5252");

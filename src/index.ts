@@ -3,13 +3,17 @@ import Addon from "./addon";
 import { config } from "../package.json";
 
 const basicTool = new BasicTool();
+const zoteroGlobals = basicTool.getGlobal("Zotero") as unknown as Record<
+  string,
+  unknown
+>;
 
-if (!basicTool.getGlobal("Zotero")[config.addonInstance]) {
+if (!zoteroGlobals[config.addonInstance]) {
   _globalThis.addon = new Addon();
   defineGlobal("ztoolkit", () => {
     return _globalThis.addon.data.ztoolkit;
   });
-  Zotero[config.addonInstance] = addon;
+  zoteroGlobals[config.addonInstance] = addon;
 }
 
 function defineGlobal(name: Parameters<BasicTool["getGlobal"]>[0]): void;

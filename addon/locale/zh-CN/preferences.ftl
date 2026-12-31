@@ -1,3 +1,7 @@
+themes-title = 主题与实时预览
+defaults-title = 全局默认与覆盖
+advanced-title = 高级（语言与运行时）
+
 basic-title = 基本
 enableBionicReader =
     .label = 启用Bionic阅读（黑白加粗模式）

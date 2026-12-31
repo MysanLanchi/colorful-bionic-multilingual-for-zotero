@@ -1,0 +1,43 @@
+{
+  "format": "colorful-bionic-theme",
+  "schemaVersion": 1,
+  "theme": {
+    "schemaVersion": 1,
+    "id": "example-custom-social-science",
+    "displayName": "Example Social Science Theme",
+    "kind": "custom",
+    "version": 1,
+    "paletteStatus": "custom",
+    "light": {
+      "noun": "#1D4ED8",
+      "verb": "#B91C1C",
+      "conjunction": "#B45309",
+      "adjective": "#15803D",
+      "adverb": "#6D28D9",
+      "punctuation": "#BE185D"
+    },
+    "dark": {
+      "noun": "#93C5FD",
+      "verb": "#FCA5A5",
+      "conjunction": "#FCD34D",
+      "adjective": "#86EFAC",
+      "adverb": "#C4B5FD",
+      "punctuation": "#F9A8D4"
+    },
+    "categories": {
+      "noun": { "enabled": true },
+      "verb": { "enabled": true },
+      "conjunction": { "enabled": true },
+      "adjective": { "enabled": false },
+      "adverb": { "enabled": false }
+    },
+    "punctuation": {
+      "enabled": false,
+      "bold": false,
+      "color": "#BE185D"
+    },
+    "bionic": {
+      "ratio": 0.5
+    }
+  }
+}

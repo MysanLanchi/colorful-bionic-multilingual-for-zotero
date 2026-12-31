@@ -1,0 +1,16 @@
+{
+  "enableBionicReader": true,
+  "highlightVerbs": true,
+  "highlightNouns": false,
+  "highlightConjunctions": true,
+  "highlightPunctuation": false,
+  "punctuationBold": false,
+  "verbHighlightColor": "#E53935",
+  "nounHighlightColor": "#1976D2",
+  "conjunctionHighlightColor": "#F57C00",
+  "punctuationHighlightColor": "#AA00FF",
+  "parsingOffset": 0,
+  "bionicTemporaryData": "{\"101\":true,\"102\":false}",
+  "highlightData": "{\"101\":{\"verbs\":true},\"102\":{\"conjunctions\":false,\"punctuation\":true,\"punctuationBold\":true}}",
+  "colorData": "{\"101\":{\"verb\":\"#D81B60\"}}"
+}

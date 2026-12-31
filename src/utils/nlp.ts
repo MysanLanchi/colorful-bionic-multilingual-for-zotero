@@ -1,465 +1,520 @@
 /**
- * 自然语言处理模块，用于智能检测词性并高亮显示
+ * Context-aware English NLP classification module backed by compromise@14.22.1.
+ *
+ * Phase 2C.1 architecture:
+ * - Primary path (`classifySentenceTokens`): full sentence/clause context using
+ *   `compromise@14.22.1` + longest-span multi-word discourse markers + bounded
+ *   **sentence-keyed** LRU cache (`SentencePosCache`, NEVER keyed by bare word).
+ * - Removes legacy destructive affix-override heuristics that misclassified
+ *   academic adjectives/nouns (`Constitutional`, `fragmented`, `electoral`) as verbs.
+ * - Fallback path (`isVerb`, `isNoun`, `isConjunction`): retained cleanly for Option A
+ *   single-operator fail-safe degradation without destructive affix overrides.
  */
-import nlp from 'compromise';
-import { isConjunction as checkConjunction } from './conjunction';
+import nlp from "compromise";
+import {
+  isConjunction as checkSingleWordConjunction,
+  matchMultiWordConjunctionSpans,
+  SINGLE_WORD_CONJUNCTIONS,
+} from "./conjunction";
+import { BoundedCache, type BoundedCacheStats } from "./boundedCache";
 
-// 定义类型
-interface Term {
-    text?: string;
-    normal?: string;
-    tags?: string[];
-    [key: string]: any;
+export type PosLabel =
+  | "verb"
+  | "noun"
+  | "conjunction"
+  | "adjective"
+  | "adverb"
+  | "punctuation"
+  | "other";
+
+export interface ClassifiedToken {
+  text: string;
+  start: number;
+  end: number;
+  label: PosLabel;
 }
 
-interface NLPResult {
-    terms?: Term[];
-    [key: string]: any;
+export interface WordAnalysis {
+  word: string;
+  isVerb: boolean;
+  isNoun: boolean;
+  isConjunction: boolean;
+  isAdjective: boolean;
+  isAdverb: boolean;
 }
 
-interface WordAnalysis {
-    word: string;
-    isVerb: boolean;
-    isNoun: boolean;
-    isConjunction: boolean;
-}
-
-interface CacheEntry {
-    isVerb: boolean;
-    isNoun: boolean;
-    isConjunction: boolean;
-}
-
-// 词性缓存，避免重复处理相同单词
-const partOfSpeechCache = new Map<string, CacheEntry>();
-
-// 常见名词后缀
-const NOUN_SUFFIXES = [
-    'ness', 'ment', 'ship', 'hood', 'dom', 'ity', 'tion', 'sion', 'ance', 'ence',
-    'ism', 'ist', 'er', 'or', 'ian', 'ant', 'ent', 'ee', 'ese', 'ology', 'ician',
-    'acy', 'al', 'age', 'ery', 'arium', 'ium', 'ice', 'ade', 'ure', 'itis',
-    // 复数形式
-    's', 'es'
-];
-
-// 常见动词后缀
-const VERB_SUFFIXES = [
-    'ize', 'ise', 'ify', 'ate', 'en',
-    // 动词时态后缀
-    'ed', 'ing', 's', 'es'
-];
-
-// 常见名词前缀
-const NOUN_PREFIXES = [
-    'anti', 'auto', 'co', 'counter', 'cyber', 'de', 'eco', 'ex', 'extra', 'mega',
-    'micro', 'mid', 'mini', 'mis', 'mono', 'multi', 'neo', 'non', 'omni', 'over',
-    'pan', 'para', 'post', 'pre', 'pro', 'pseudo', 're', 'semi', 'sub', 'super',
-    'trans', 'ultra', 'un', 'under'
-];
-
-// 常见动词前缀
-const VERB_PREFIXES = [
-    'be', 'con', 'de', 'dis', 'en', 'em', 'fore', 'in', 'inter', 'mis',
-    'out', 'over', 'pre', 're', 'sub', 'trans', 'un', 'under', 'up'
-];
-
-// 通常作为名词的单词列表
-const COMMON_NOUNS = new Set([
-    'reason', 'reasons', 'time', 'times', 'day', 'days', 'thing', 'things',
-    'person', 'people', 'way', 'ways', 'man', 'men', 'woman', 'women',
-    'child', 'children', 'world', 'place', 'places', 'case', 'cases',
-    'part', 'parts', 'system', 'systems', 'group', 'groups', 'fact', 'facts'
+const ACADEMIC_ABBREVIATIONS = new Set([
+  "e.g.", "i.e.", "et", "al.", "fig.", "figs.", "eq.", "eqs.", "tab.",
+  "sec.", "ch.", "vol.", "no.", "pp.", "p.", "ed.", "eds.", "cf.", "vs.",
+  "viz.", "approx.", "est.", "std.", "dev.", "obs.", "avg.",
 ]);
 
-// 通常被错误识别为动词的名词
-const COMMON_MISIDENTIFIED_NOUNS = new Set([
-    'reason', 'reasons', 'record', 'records', 'present', 'presents',
-    'object', 'objects', 'content', 'contents', 'process', 'processes',
-    'contact', 'contacts', 'address', 'addresses', 'project', 'projects',
-    'impact', 'impacts', 'subject', 'subjects', 'contract', 'contracts',
-    'contest', 'contests', 'conflict', 'conflicts', 'face', 'faces',
-    'offer', 'offers', 'study', 'studies', 'report', 'reports',
-    'support', 'supports', 'program', 'programs', 'review', 'reviews'
+const PUNCT_HIGHLIGHT = new Set([",", ";", ".", "?", "!", "，", "；", "。", "？", "！"]);
+const NON_WORD_REGEX = /^[\d.,%$€£¥+\-*/=<>≤≥≠≈∑∫∏√±^()[\]{}:;'"“”‘’–—]+$/;
+const FORMULA_OP_REGEX = /^[=<>≤≥≠≈+\-*/±]$/;
+
+const DETERMINER_OR_MOD_PREV = new Set([
+  "the", "a", "an", "this", "that", "these", "those", "its", "their", "our",
+  "his", "her", "my", "your", "some", "any", "each", "every", "such",
+  "public", "economic", "fiscal", "electoral", "policy", "institutional",
+  "wage", "trade", "labor", "labour", "tax", "debt", "market", "state",
+  "federal", "local", "national", "social", "political", "treatment", "omitted",
 ]);
 
+const VERB_PRECEDING_MARKERS = new Set([
+  "to", "may", "can", "could", "will", "would", "shall", "should", "must",
+  "might", "has", "have", "had", "is", "are", "was", "were", "be", "been",
+  "not", "never", "often", "frequently", "systematically", "also", "recently",
+  "further", "directly", "strongly",
+]);
+
+const GERUND_PREPOSITIONS = new Set([
+  "through", "by", "without", "after", "before", "from", "of", "for", "on", "in", "via",
+]);
+
+const LINKING_VERBS = new Set([
+  "is", "are", "was", "were", "be", "been", "being", "seem", "seems", "seemed",
+  "appear", "appears", "appeared", "remain", "remains", "remained", "become",
+  "becomes", "became", "feel", "feels", "felt", "look", "looks", "looked",
+]);
+
+const NON_CONTENT_DETERMINERS_ADJ = new Set([
+  "the", "a", "an", "this", "that", "these", "those", "my", "your", "his",
+  "her", "its", "our", "their", "some", "any", "no", "every", "each", "both",
+  "all", "neither", "either", "another", "which", "what", "whose",
+]);
+
+const PARTICLE_NEGATION_NOT_ADV = new Set(["not", "n't"]);
+
+const MAX_SENTENCE_CACHE_ENTRIES = 512;
+const MAX_FALLBACK_WORD_CACHE_ENTRIES = 2048;
+
 /**
- * 基于后缀分析判断词是否为名词
+ * Context-aware bounded LRU cache keyed strictly by normalized full sentence text.
+ * NEVER uses a bare lowercase word as cache key for context-dependent POS results.
  */
-function isNounBySuffix(word: string): boolean {
-    const lowerWord = word.toLowerCase();
+export class SentencePosCache {
+  private readonly cache: BoundedCache<string, ClassifiedToken[]>;
 
-    // 如果单词在常见名词列表中，直接返回true
-    if (COMMON_NOUNS.has(lowerWord)) {
-        return true;
-    }
+  constructor(maxEntries = MAX_SENTENCE_CACHE_ENTRIES) {
+    this.cache = new BoundedCache<string, ClassifiedToken[]>(maxEntries);
+  }
 
-    // 如果单词是常见被误识别的名词，返回true
-    if (COMMON_MISIDENTIFIED_NOUNS.has(lowerWord)) {
-        return true;
-    }
+  static makeKey(sentence: string): string {
+    return sentence.replace(/\s+/g, " ").trim();
+  }
 
-    // 检查名词后缀
-    return NOUN_SUFFIXES.some(suffix =>
-        lowerWord.endsWith(suffix) &&
-        // 确保后缀不是整个单词
-        lowerWord.length > suffix.length + 1
-    );
+  get(sentence: string): ClassifiedToken[] | undefined {
+    return this.cache.get(SentencePosCache.makeKey(sentence));
+  }
+
+  set(sentence: string, value: ClassifiedToken[]): void {
+    this.cache.set(SentencePosCache.makeKey(sentence), value);
+  }
+
+  clear(): void {
+    this.cache.clear();
+  }
+
+  getStats(): BoundedCacheStats {
+    return this.cache.getStats();
+  }
+}
+
+const sentencePosCache = new SentencePosCache(MAX_SENTENCE_CACHE_ENTRIES);
+
+// Separate fallback cache used ONLY by Option A single-word fallback
+interface FallbackEntry {
+  isVerb: boolean;
+  isNoun: boolean;
+  isConjunction: boolean;
+  isAdjective: boolean;
+  isAdverb: boolean;
+}
+const fallbackWordCache = new BoundedCache<string, FallbackEntry>(MAX_FALLBACK_WORD_CACHE_ENTRIES);
+
+export function getSentenceCacheStats(): BoundedCacheStats {
+  return sentencePosCache.getStats();
+}
+
+export function clearSentenceCache(): void {
+  sentencePosCache.clear();
+}
+
+export function getPosCacheStats(): BoundedCacheStats {
+  return fallbackWordCache.getStats();
+}
+
+export function clearPosCache(): void {
+  sentencePosCache.clear();
+  fallbackWordCache.clear();
 }
 
 /**
- * 基于后缀分析判断词是否为动词
+ * Tokenize an English academic sentence into word/abbreviation/number/punctuation spans.
  */
-function isVerbBySuffix(word: string): boolean {
-    const lowerWord = word.toLowerCase();
+export function tokenizeAcademicSentence(
+  text: string,
+): Array<{ text: string; start: number; end: number }> {
+  const tokens: Array<{ text: string; start: number; end: number }> = [];
+  const regex =
+    /\b(?:e\.g\.|i\.e\.|al\.|Fig\.|Eq\.|Sec\.|Tab\.|Vol\.|No\.|pp\.|cf\.|vs\.|ed\.|eds\.)|[A-Za-z]+(?:['’-][A-Za-z]+)*|\d+(?:[.,]\d+)*%?|[≤≥≠≈∑∫±=<>+\-*/$€£]|[.,;?!()[\]:"“”‘’]/g;
+  let m: RegExpExecArray | null;
+  while ((m = regex.exec(text)) !== null) {
+    tokens.push({
+      text: m[0],
+      start: m.index,
+      end: m.index + m[0].length,
+    });
+  }
+  return tokens;
+}
 
-    // 如果单词在常见被误识别名词列表中，返回false
-    if (COMMON_MISIDENTIFIED_NOUNS.has(lowerWord)) {
-        return false;
+/**
+ * Returns true if the entire text contains no alphabetic word requiring NLP
+ * (e.g., pure numeric table cells, citations years, or bare formula operators).
+ */
+export function isPureNumericOrSymbolText(text: string): boolean {
+  return !/[A-Za-z]{2,}/.test(text);
+}
+
+/**
+ * Context-aware sentence/clause POS classifier (primary Phase 2C.1 production path).
+ * Uses `compromise@14.22.1` + exact multi-word discourse marker spans + syntactic
+ * neighbor disambiguation, backed by a bounded sentence-keyed LRU cache.
+ */
+export function classifySentenceTokens(
+  sentence: string,
+  cache: SentencePosCache | null = sentencePosCache,
+): ClassifiedToken[] {
+  if (!sentence || !sentence.trim()) {
+    return [];
+  }
+
+  const cached = cache?.get(sentence);
+  if (cached) {
+    return cached;
+  }
+
+  const tokens = tokenizeAcademicSentence(sentence);
+  if (tokens.length === 0) {
+    return [];
+  }
+
+  const lowerTokens = tokens.map((t) => t.text.toLowerCase());
+  const labels: PosLabel[] = new Array(tokens.length).fill("other");
+  const punctOrSymbolIndices = new Set<number>();
+
+  // 1. Fast pass for punctuation, abbreviations, pure numbers, and formula symbols
+  for (let i = 0; i < tokens.length; i++) {
+    const raw = tokens[i].text;
+    const low = lowerTokens[i];
+    if (PUNCT_HIGHLIGHT.has(raw)) {
+      labels[i] = "punctuation";
+      punctOrSymbolIndices.add(i);
+    } else if (ACADEMIC_ABBREVIATIONS.has(low) || NON_WORD_REGEX.test(raw)) {
+      labels[i] = "other";
+      punctOrSymbolIndices.add(i);
+    } else if (
+      raw.length === 1 &&
+      ((i + 1 < tokens.length && FORMULA_OP_REGEX.test(tokens[i + 1].text)) ||
+        (i > 0 && FORMULA_OP_REGEX.test(tokens[i - 1].text)))
+    ) {
+      // Single-letter statistical/math variable in equation context (e.g., `N = 1,240`, `p < 0.01`)
+      labels[i] = "other";
+      punctOrSymbolIndices.add(i);
+    }
+  }
+
+  // Fast exit for pure numeric/table/formula cells — zero wasted compromise() calls!
+  if (isPureNumericOrSymbolText(sentence)) {
+    const fastResult = tokens.map((t, idx) => ({ ...t, label: labels[idx] }));
+    cache?.set(sentence, fastResult);
+    return fastResult;
+  }
+
+  // 2. Multi-word discourse markers (exact consecutive span only)
+  const markerMask = matchMultiWordConjunctionSpans(lowerTokens, punctOrSymbolIndices);
+  for (let i = 0; i < tokens.length; i++) {
+    if (markerMask[i]) {
+      labels[i] = "conjunction";
+    }
+  }
+
+  // 3. Full-sentence compromise@14.22.1 POS tagging (NO destructive affix overrides)
+  const doc = nlp(sentence);
+  const jsonSentences = doc.json({
+    terms: { tags: true, normal: true },
+  }) as Array<{ terms?: Array<{ text?: string; normal?: string; tags?: string[] }> }>;
+
+  const termQueue: Array<{ text: string; normal: string; tags: Set<string> }> = [];
+  for (const s of jsonSentences) {
+    for (const term of s.terms || []) {
+      termQueue.push({
+        text: (term.text || "").toLowerCase(),
+        normal: (term.normal || "").toLowerCase(),
+        tags: new Set(term.tags || []),
+      });
+    }
+  }
+
+  let qIdx = 0;
+  const alignedTerms: Array<{ text: string; normal: string; tags: Set<string> } | null> =
+    new Array(tokens.length).fill(null);
+
+  for (let i = 0; i < tokens.length; i++) {
+    if (punctOrSymbolIndices.has(i)) continue;
+    const low = lowerTokens[i];
+    for (let look = qIdx; look < Math.min(termQueue.length, qIdx + 4); look++) {
+      const cand = termQueue[look];
+      const stripped = cand.text.replace(/[.,;?!:()[\]]+$/g, "");
+      if (
+        cand.text === low ||
+        cand.normal === low ||
+        stripped === low ||
+        (low.includes("-") && cand.text.startsWith(low.split("-")[0]))
+      ) {
+        alignedTerms[i] = cand;
+        qIdx = look + 1;
+        break;
+      }
+    }
+  }
+
+  for (let i = 0; i < tokens.length; i++) {
+    if (markerMask[i] || punctOrSymbolIndices.has(i)) {
+      continue;
+    }
+    const raw = tokens[i].text;
+    const low = lowerTokens[i];
+    const matchedTerm = alignedTerms[i];
+
+    // Single-word conjunctions (with context disambiguation for `provided`)
+    if (SINGLE_WORD_CONJUNCTIONS.has(low)) {
+      if (
+        low === "provided" &&
+        matchedTerm?.tags.has("Verb") &&
+        i > 0 &&
+        VERB_PRECEDING_MARKERS.has(lowerTokens[i - 1])
+      ) {
+        labels[i] = "verb";
+      } else {
+        labels[i] = "conjunction";
+      }
+      continue;
     }
 
-    // 检查动词后缀
-    return VERB_SUFFIXES.some(suffix =>
-        lowerWord.endsWith(suffix) &&
-        // 确保后缀不是整个单词
-        lowerWord.length > suffix.length + 2
-    );
-}
-
-/**
- * 基于前缀分析判断词是否为名词
- */
-function isNounByPrefix(word: string): boolean {
-    const lowerWord = word.toLowerCase();
-
-    // 检查名词前缀
-    return NOUN_PREFIXES.some(prefix =>
-        lowerWord.startsWith(prefix) &&
-        // 确保前缀不是整个单词
-        lowerWord.length > prefix.length + 2
-    );
-}
-
-/**
- * 基于前缀分析判断词是否为动词
- */
-function isVerbByPrefix(word: string): boolean {
-    const lowerWord = word.toLowerCase();
-
-    // 如果单词在常见被误识别名词列表中，返回false
-    if (COMMON_MISIDENTIFIED_NOUNS.has(lowerWord)) {
-        return false;
+    if (!matchedTerm) {
+      if (/^[A-Z]{2,}$/.test(raw)) {
+        labels[i] = "noun";
+      }
+      continue;
     }
 
-    // 检查动词前缀
-    return VERB_PREFIXES.some(prefix =>
-        lowerWord.startsWith(prefix) &&
-        // 确保前缀不是整个单词
-        lowerWord.length > prefix.length + 2
+    const tags = matchedTerm.tags;
+    if (
+      tags.has("Determiner") ||
+      tags.has("Preposition") ||
+      tags.has("Pronoun")
+    ) {
+      labels[i] = "other";
+      continue;
+    }
+
+    const prevLow = i > 0 ? lowerTokens[i - 1] : "";
+    const prevTags = i > 0 ? alignedTerms[i - 1]?.tags : undefined;
+    const nextTags = i + 1 < tokens.length ? alignedTerms[i + 1]?.tags : undefined;
+
+    // Gerund immediately following a preposition (e.g., "through bargaining") -> noun
+    if (tags.has("Gerund") && GERUND_PREPOSITIONS.has(prevLow)) {
+      labels[i] = "noun";
+      continue;
+    }
+
+    // Pre-nominal participial modifier before a noun/adjective
+    // (e.g., "omitted controls", "polarized legislatures", "increasing inequality") -> adjective
+    const prevAllowsPrenominalMod =
+      prevLow === "" ||
+      prevTags?.has("Determiner") ||
+      prevTags?.has("Preposition") ||
+      prevTags?.has("Conjunction") ||
+      prevTags?.has("Adverb") ||
+      prevTags?.has("Adjective") ||
+      labels[i - 1] === "punctuation";
+    const nextIsNounOrAdj = Boolean(
+      nextTags && (nextTags.has("Noun") || (nextTags.has("Adjective") && !nextTags.has("Verb"))),
     );
+    if (
+      (tags.has("PastTense") || tags.has("Participle")) &&
+      !VERB_PRECEDING_MARKERS.has(prevLow) &&
+      prevAllowsPrenominalMod &&
+      nextIsNounOrAdj &&
+      !nextTags?.has("Verb")
+    ) {
+      labels[i] = "adjective";
+      continue;
+    }
+
+    const isVerbTag = tags.has("Verb") || tags.has("Auxiliary") || tags.has("Modal");
+    const isNounTag = tags.has("Noun") || tags.has("Acronym") || tags.has("ProperNoun");
+    const isAdjTag =
+      (tags.has("Adjective") || tags.has("Comparable") || tags.has("Superlative") || tags.has("Comparative")) &&
+      !tags.has("Gerund") &&
+      !NON_CONTENT_DETERMINERS_ADJ.has(low);
+    const isAdvTag =
+      tags.has("Adverb") &&
+      !tags.has("Preposition") &&
+      !tags.has("Determiner") &&
+      !tags.has("Pronoun") &&
+      !PARTICLE_NEGATION_NOT_ADV.has(low);
+
+    // Noun-noun compound followed by a finite verb (e.g., "The wage contract stabilizes...")
+    if (
+      isVerbTag &&
+      nextTags &&
+      (nextTags.has("Verb") || nextTags.has("Modal") || nextTags.has("Auxiliary")) &&
+      !tags.has("Auxiliary") &&
+      !tags.has("Modal") &&
+      prevTags?.has("Noun")
+    ) {
+      labels[i] = "noun";
+      continue;
+    }
+
+    // Explicit 7-class priority & conflict resolution (NO isolated affix overrides):
+    //   1. Adverb vs Adjective disambiguation (`fast recovery` vs `grew fast`)
+    //   2. Adjective vs Verb disambiguation (`open market` vs `to open`)
+    //   3. Adjective vs Noun disambiguation (`economic sanctions` vs `the military`)
+    //   4. Verb vs Noun disambiguation (existing Phase 2C.1 rules preserved)
+    //   5. Pure Verb / Noun / Adjective / Adverb / Acronym fallback / Other
+    if (isAdvTag && isAdjTag) {
+      if (nextTags?.has("Noun") || LINKING_VERBS.has(prevLow)) {
+        labels[i] = "adjective";
+      } else {
+        labels[i] = "adverb";
+      }
+    } else if (isAdjTag && isVerbTag && !isNounTag) {
+      if (VERB_PRECEDING_MARKERS.has(prevLow) && !LINKING_VERBS.has(prevLow)) {
+        labels[i] = "verb";
+      } else if (
+        prevAllowsPrenominalMod ||
+        LINKING_VERBS.has(prevLow) ||
+        nextTags?.has("Noun")
+      ) {
+        labels[i] = "adjective";
+      } else {
+        labels[i] = "verb";
+      }
+    } else if (isAdjTag && isNounTag && !isVerbTag) {
+      if (nextTags?.has("Noun") || LINKING_VERBS.has(prevLow) || prevTags?.has("Adverb")) {
+        labels[i] = "adjective";
+      } else if (DETERMINER_OR_MOD_PREV.has(prevLow) && !nextTags?.has("Noun")) {
+        labels[i] = "noun";
+      } else if (tags.has("Plural") || tags.has("Singular")) {
+        labels[i] = "noun";
+      } else {
+        labels[i] = "adjective";
+      }
+    } else if (isVerbTag && !isNounTag && !isAdjTag) {
+      labels[i] = "verb";
+    } else if (isNounTag && !isVerbTag) {
+      labels[i] = "noun";
+    } else if (isVerbTag && isNounTag) {
+      if (DETERMINER_OR_MOD_PREV.has(prevLow) || prevTags?.has("Adjective")) {
+        labels[i] = "noun";
+      } else if (VERB_PRECEDING_MARKERS.has(prevLow)) {
+        labels[i] = "verb";
+      } else if (tags.has("Plural") || tags.has("Singular")) {
+        labels[i] = "noun";
+      } else {
+        labels[i] = "verb";
+      }
+    } else if (isAdvTag) {
+      labels[i] = "adverb";
+    } else if (isAdjTag) {
+      labels[i] = "adjective";
+    } else if (/^[A-Z]{2,}$/.test(raw)) {
+      labels[i] = "noun";
+    } else {
+      labels[i] = "other";
+    }
+  }
+
+  const result: ClassifiedToken[] = tokens.map((t, idx) => ({
+    ...t,
+    label: labels[idx],
+  }));
+  cache?.set(sentence, result);
+  return result;
 }
 
-/**
- * 清理单词，移除标点符号等
- */
 function cleanupWord(word: string): string {
-    if (!word) return '';
-    return word.toLowerCase().replace(/[.,#!$%&*;:{}=\-_`~()?:"'[\]]/g, "");
+  if (!word) return "";
+  return word.toLowerCase().replace(/[.,#!$%&*;:{}=\-_`~()?:"'[\]]/g, "");
 }
 
-/**
- * 检测单词是否为动词
- */
+function analyzeSingleWordFallback(word: string): FallbackEntry {
+  const cleanWord = cleanupWord(word);
+  if (!cleanWord || NON_WORD_REGEX.test(cleanWord) || ACADEMIC_ABBREVIATIONS.has(word.toLowerCase())) {
+    return { isVerb: false, isNoun: false, isConjunction: false, isAdjective: false, isAdverb: false };
+  }
+  const cached = fallbackWordCache.get(cleanWord);
+  if (cached !== undefined) {
+    return cached;
+  }
+
+  const isConj = checkSingleWordConjunction(cleanWord);
+  if (isConj) {
+    const entry = { isVerb: false, isNoun: false, isConjunction: true, isAdjective: false, isAdverb: false };
+    fallbackWordCache.set(cleanWord, entry);
+    return entry;
+  }
+
+  const doc = nlp(cleanWord);
+  const terms = (doc.json({ terms: { tags: true } })[0]?.terms ?? []) as Array<{ tags?: string[] }>;
+  const tags = new Set<string>(terms[0]?.tags ?? []);
+  const skip = tags.has("Determiner") || tags.has("Preposition") || tags.has("Pronoun");
+  const isV = !skip && (tags.has("Verb") || tags.has("Auxiliary") || tags.has("Modal"));
+  const isN = !skip && !isV && (tags.has("Noun") || tags.has("Acronym") || tags.has("ProperNoun"));
+  const isAdj = !skip && !isV && !isN && !NON_CONTENT_DETERMINERS_ADJ.has(cleanWord) && (tags.has("Adjective") || tags.has("Comparative") || tags.has("Superlative"));
+  const isAdv = !skip && !isV && !isN && !isAdj && !PARTICLE_NEGATION_NOT_ADV.has(cleanWord) && tags.has("Adverb");
+  const entry = { isVerb: isV, isNoun: isN, isConjunction: false, isAdjective: isAdj, isAdverb: isAdv };
+  fallbackWordCache.set(cleanWord, entry);
+  return entry;
+}
+
+/** Option A single-word fallback verb check (no destructive affix overrides). */
 export function isVerb(word: string): boolean {
-    // 清理单词
-    const cleanWord = cleanupWord(word);
-    if (!cleanWord) return false;
-
-    // 检查缓存
-    if (partOfSpeechCache.has(cleanWord)) {
-        return partOfSpeechCache.get(cleanWord)!.isVerb;
-    }
-
-    // 如果单词在常见被误识别的名词列表中，直接返回false
-    if (COMMON_MISIDENTIFIED_NOUNS.has(cleanWord.toLowerCase())) {
-        partOfSpeechCache.set(cleanWord, { 
-            isVerb: false, 
-            isNoun: true,
-            isConjunction: checkConjunction(cleanWord)
-        });
-        return false;
-    }
-
-    // 使用NLP进行词性分析
-    const doc = nlp(cleanWord);
-    const isVerbWord = doc.verbs().json().length > 0;
-    const isNounWord = doc.nouns().json().length > 0;
-    const isConjunctionWord = checkConjunction(cleanWord);
-
-    // 基于前缀后缀分析进行二次确认
-    const isVerbBySuffixAnalysis = isVerbBySuffix(cleanWord);
-    const isVerbByPrefixAnalysis = isVerbByPrefix(cleanWord);
-    const isNounBySuffixAnalysis = isNounBySuffix(cleanWord);
-    const isNounByPrefixAnalysis = isNounByPrefix(cleanWord);
-
-    // 综合分析，权衡多种判断方法
-    let finalIsVerb = isVerbWord;
-    let finalIsNoun = isNounWord;
-
-    // 如果基于后缀和前缀分析都认为是名词，而且NLP分析结果不确定，优先认为是名词
-    if ((isNounBySuffixAnalysis || isNounByPrefixAnalysis) && !isVerbWord) {
-        finalIsVerb = false;
-        finalIsNoun = true;
-    }
-
-    // 如果基于后缀和前缀分析都认为是动词，而且NLP分析结果不确定，优先认为是动词
-    if ((isVerbBySuffixAnalysis || isVerbByPrefixAnalysis) && !isNounWord) {
-        finalIsVerb = true;
-        finalIsNoun = false;
-    }
-
-    // 如果同时被识别为动词和名词，根据优先级决定
-    if (finalIsVerb && finalIsNoun) {
-        // 如果是常见被误识别的名词，优先识别为名词
-        if (COMMON_MISIDENTIFIED_NOUNS.has(cleanWord.toLowerCase())) {
-            finalIsVerb = false;
-        }
-        // 否则根据后缀分析结果优先判断
-        else if (isNounBySuffixAnalysis && !isVerbBySuffixAnalysis) {
-            finalIsVerb = false;
-        }
-        else if (isVerbBySuffixAnalysis && !isNounBySuffixAnalysis) {
-            finalIsNoun = false;
-        }
-    }
-
-    // 缓存结果
-    partOfSpeechCache.set(cleanWord, { 
-        isVerb: finalIsVerb, 
-        isNoun: finalIsNoun,
-        isConjunction: isConjunctionWord
-    });
-
-    return finalIsVerb;
+  return analyzeSingleWordFallback(word).isVerb;
 }
 
-/**
- * 检测单词是否为名词
- */
+/** Option A single-word fallback noun check (no destructive affix overrides). */
 export function isNoun(word: string): boolean {
-    // 清理单词
-    const cleanWord = cleanupWord(word);
-    if (!cleanWord) return false;
-
-    // 检查缓存
-    if (partOfSpeechCache.has(cleanWord)) {
-        return partOfSpeechCache.get(cleanWord)!.isNoun;
-    }
-
-    // 如果单词在常见名词列表或被误识别的名词列表中，直接返回true
-    if (COMMON_NOUNS.has(cleanWord.toLowerCase()) ||
-        COMMON_MISIDENTIFIED_NOUNS.has(cleanWord.toLowerCase())) {
-        partOfSpeechCache.set(cleanWord, { 
-            isVerb: false, 
-            isNoun: true,
-            isConjunction: checkConjunction(cleanWord)
-        });
-        return true;
-    }
-
-    // 使用NLP进行词性分析
-    const doc = nlp(cleanWord);
-    const isVerbWord = doc.verbs().json().length > 0;
-    const isNounWord = doc.nouns().json().length > 0;
-    const isConjunctionWord = checkConjunction(cleanWord);
-
-    // 基于前缀后缀分析进行二次确认
-    const isVerbBySuffixAnalysis = isVerbBySuffix(cleanWord);
-    const isVerbByPrefixAnalysis = isVerbByPrefix(cleanWord);
-    const isNounBySuffixAnalysis = isNounBySuffix(cleanWord);
-    const isNounByPrefixAnalysis = isNounByPrefix(cleanWord);
-
-    // 综合分析，权衡多种判断方法
-    let finalIsVerb = isVerbWord;
-    let finalIsNoun = isNounWord;
-
-    // 如果基于后缀和前缀分析都认为是名词，而且NLP分析结果不确定，优先认为是名词
-    if ((isNounBySuffixAnalysis || isNounByPrefixAnalysis) && !isVerbWord) {
-        finalIsVerb = false;
-        finalIsNoun = true;
-    }
-
-    // 如果基于后缀和前缀分析都认为是动词，而且NLP分析结果不确定，优先认为是动词
-    if ((isVerbBySuffixAnalysis || isVerbByPrefixAnalysis) && !isNounWord) {
-        finalIsVerb = true;
-        finalIsNoun = false;
-    }
-
-    // 如果同时被识别为动词和名词，根据优先级决定
-    if (finalIsVerb && finalIsNoun) {
-        // 如果是常见被误识别的名词，优先识别为名词
-        if (COMMON_MISIDENTIFIED_NOUNS.has(cleanWord.toLowerCase())) {
-            finalIsVerb = false;
-        }
-        // 否则根据后缀分析结果优先判断
-        else if (isNounBySuffixAnalysis && !isVerbBySuffixAnalysis) {
-            finalIsVerb = false;
-        }
-        else if (isVerbBySuffixAnalysis && !isNounBySuffixAnalysis) {
-            finalIsNoun = false;
-        }
-    }
-
-    // 缓存结果
-    partOfSpeechCache.set(cleanWord, { 
-        isVerb: finalIsVerb, 
-        isNoun: finalIsNoun,
-        isConjunction: isConjunctionWord
-    });
-
-    return finalIsNoun;
+  return analyzeSingleWordFallback(word).isNoun;
 }
 
-/**
- * 分析文本，返回所有单词的词性分析结果，使用上下文信息增强准确性
- */
+/** Option A single-word fallback adjective check (Phase 3B). */
+export function isAdjective(word: string): boolean {
+  return analyzeSingleWordFallback(word).isAdjective;
+}
+
+/** Option A single-word fallback adverb check (Phase 3B). */
+export function isAdverb(word: string): boolean {
+  return analyzeSingleWordFallback(word).isAdverb;
+}
+
+/** Context-aware sentence analysis helper (backwards-compatible export). */
 export function analyzeText(text: string): WordAnalysis[] {
-    if (!text) return [];
-
-    // 使用NLP进行整句分析，以获取上下文
-    const doc = nlp(text);
-    const results: WordAnalysis[] = [];
-
-    try {
-        // 获取句子结构
-        const sentences = doc.sentences().json();
-
-        for (const sentence of sentences) {
-            if (!sentence.terms) continue;
-
-            // 收集上下文信息
-            const terms = sentence.terms.map((term: Term, index: number) => {
-                const word = term.text || '';
-                const cleanWord = cleanupWord(word);
-                if (!cleanWord) return null;
-
-                // 获取词性标签
-                const tags = term.tags || [];
-
-                // 判断是否确定为动词或名词
-                const isVerbByNLP = tags.includes('Verb');
-                const isNounByNLP = tags.includes('Noun');
-                const isConjunctionWord = checkConjunction(cleanWord);
-
-                // 基于前后文检查
-                // 检查是否有冠词、形容词或限定词在前面 (可能表示是名词)
-                const prevTerm = index > 0 ? sentence.terms[index - 1] : null;
-                const prevTags = prevTerm?.tags || [];
-                const hasArticleBefore = prevTags.includes('Determiner') || prevTags.includes('Adjective');
-
-                // 检查是否有助动词在前面 (可能表示是动词)
-                const hasAuxiliaryBefore = prevTags.includes('Auxiliary');
-
-                // 检查前缀后缀
-                const isVerbBySuffixAnalysis = isVerbBySuffix(cleanWord);
-                const isVerbByPrefixAnalysis = isVerbByPrefix(cleanWord);
-                const isNounBySuffixAnalysis = isNounBySuffix(cleanWord);
-                const isNounByPrefixAnalysis = isNounByPrefix(cleanWord);
-
-                // 考虑单词本身的特殊情况
-                const isCommonMisidentifiedNoun = COMMON_MISIDENTIFIED_NOUNS.has(cleanWord.toLowerCase());
-                const isCommonNoun = COMMON_NOUNS.has(cleanWord.toLowerCase());
-
-                // 综合分析
-                let finalIsVerb = isVerbByNLP;
-                let finalIsNoun = isNounByNLP;
-
-                // 应用上下文规则
-                if (hasArticleBefore && !isVerbByNLP) {
-                    finalIsNoun = true;
-                    finalIsVerb = false;
-                } else if (hasAuxiliaryBefore && !isNounByNLP) {
-                    finalIsVerb = true;
-                    finalIsNoun = false;
-                }
-
-                // 应用前缀后缀规则
-                if ((isNounBySuffixAnalysis || isNounByPrefixAnalysis || isCommonNoun || isCommonMisidentifiedNoun)
-                    && !isVerbByNLP) {
-                    finalIsNoun = true;
-                }
-
-                if ((isVerbBySuffixAnalysis || isVerbByPrefixAnalysis) && !isNounByNLP && !isCommonMisidentifiedNoun) {
-                    finalIsVerb = true;
-                }
-
-                // 解决冲突
-                if (finalIsVerb && finalIsNoun) {
-                    if (isCommonMisidentifiedNoun || isCommonNoun) {
-                        finalIsVerb = false;
-                    } else if (hasArticleBefore) {
-                        finalIsVerb = false;
-                    } else if (hasAuxiliaryBefore) {
-                        finalIsNoun = false;
-                    } else if (isNounBySuffixAnalysis && !isVerbBySuffixAnalysis) {
-                        finalIsVerb = false;
-                    } else if (isVerbBySuffixAnalysis && !isNounBySuffixAnalysis) {
-                        finalIsNoun = false;
-                    }
-                }
-
-                // 缓存结果
-                partOfSpeechCache.set(cleanWord, { 
-                    isVerb: finalIsVerb, 
-                    isNoun: finalIsNoun,
-                    isConjunction: isConjunctionWord 
-                });
-
-                return {
-                    word,
-                    isVerb: finalIsVerb,
-                    isNoun: finalIsNoun,
-                    isConjunction: isConjunctionWord
-                };
-            }).filter(Boolean);
-
-            results.push(...terms as WordAnalysis[]);
-        }
-    } catch (e) {
-        // 如果上下文分析失败，回退到简单的词汇分析
-        const words = text.match(/\b[\w']+\b/g) || [];
-
-        for (const word of words) {
-            const cleanWord = cleanupWord(word);
-            const wordAnalysis = {
-                word,
-                isVerb: isVerb(word),
-                isNoun: isNoun(word),
-                isConjunction: checkConjunction(cleanWord)
-            };
-            results.push(wordAnalysis);
-        }
-    }
-
-    return results;
+  return classifySentenceTokens(text).map((t) => ({
+    word: t.text,
+    isVerb: t.label === "verb",
+    isNoun: t.label === "noun",
+    isConjunction: t.label === "conjunction",
+    isAdjective: t.label === "adjective",
+    isAdverb: t.label === "adverb",
+  }));
 }
 
-/**
- * 检测单词是否为连词
- */
 export function isConjunction(word: string): boolean {
-    return checkConjunction(word);
+  return checkSingleWordConjunction(word);
 }
-
-/**
- * 更新词性缓存
- */
-function updateCache(word: string, isVerb: boolean, isNoun: boolean, isConjunction: boolean = false): void {
-    partOfSpeechCache.set(word, { isVerb, isNoun, isConjunction });
-
-    // 限制缓存大小，防止内存泄漏
-    if (partOfSpeechCache.size > 10000) {
-        // 删除最早添加的100个条目
-        const keysToDelete = Array.from(partOfSpeechCache.keys()).slice(0, 100);
-        keysToDelete.forEach(key => partOfSpeechCache.delete(key));
-    }
-} 

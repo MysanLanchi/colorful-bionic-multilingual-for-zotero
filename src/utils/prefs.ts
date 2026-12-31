@@ -31,10 +31,17 @@ function clearPref(key: string) {
 }
 
 function getPrefJSON(key: string) {
+  const raw = getPref(key);
+  if (raw === undefined || raw === null || raw === "") {
+    return {};
+  }
   try {
-    return JSON.parse(String(getPref(key) || "{}"));
-  } catch (e) {
-    setPref(key, "{}");
+    const parsed = JSON.parse(String(raw));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+    // Preserve raw corrupt preference value untouched; degrade safely to empty object.
   }
   return {};
 }

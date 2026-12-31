@@ -1,59 +1,67 @@
 import { defineConfig } from "zotero-plugin-scaffold";
 import pkg from "./package.json";
 
+const deterministicBuildTime = process.env.SOURCE_DATE_EPOCH
+  ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000).toISOString()
+  : "{{buildTime}}";
+
 export default defineConfig({
   source: ["src", "addon"],
   dist: "build",
   name: pkg.config.addonName,
   id: pkg.config.addonID,
   namespace: pkg.config.addonRef,
-  updateURL: `https://github.com/{{owner}}/{{repo}}/releases/download/release/${
-    pkg.version.includes("-") ? "update-beta.json" : "update.json"
-  }`,
-  xpiDownloadLink:
-    "https://github.com/{{owner}}/{{repo}}/releases/download/v{{version}}/{{xpiName}}.xpi",
+  xpiName: "colorful-bionic-multilingual",
+  updateURL: "",
+  xpiDownloadLink: "",
 
   build: {
     assets: ["addon/**/*.*"],
+    makeManifest: {
+      enable: false,
+    },
     define: {
       ...pkg.config,
       author: pkg.author,
       description: pkg.description,
       homepage: pkg.homepage,
       buildVersion: pkg.version,
-      buildTime: "{{buildTime}}",
+      buildTime: deterministicBuildTime,
     },
     esbuildOptions: [
       {
         entryPoints: ["src/index.ts"],
         define: {
           __env__: `"${process.env.NODE_ENV}"`,
+          __CB_ENABLE_TEST_HOOKS__: "false",
         },
+        minifySyntax: true,
         bundle: true,
-        target: "firefox115",
+        target: "firefox140",
         outfile: `build/addon/chrome/content/scripts/${pkg.config.addonRef}.js`,
       },
       {
-        entryPoints: ["src/reader/*.ts"],
+        entryPoints: ["src/reader/pdf.ts"],
         define: {
           __env__: `"${process.env.NODE_ENV}"`,
+          __CB_ENABLE_TEST_HOOKS__: "false",
         },
+        minifySyntax: true,
         bundle: true,
-        target: "firefox115",
+        target: "firefox140",
         outdir: "build/addon/chrome/content/scripts/reader",
       },
       {
         entryPoints: ["src/preferences/index.ts"],
         define: {
           __env__: `"${process.env.NODE_ENV}"`,
+          __CB_ENABLE_TEST_HOOKS__: "false",
         },
+        minifySyntax: true,
         bundle: true,
-        target: "firefox115",
+        target: "firefox140",
         outfile: "build/addon/chrome/content/scripts/preferences.js",
       },
     ],
   },
-
-  // If you need to see a more detailed log, uncomment the following line:
-  // logLevel: "trace",
 });

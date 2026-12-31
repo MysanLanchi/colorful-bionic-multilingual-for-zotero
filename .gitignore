@@ -1,8 +1,14 @@
-build
-logs
-node_modules
-pnpm-lock.yaml
-yarn.lock
+build/
+dist/
+logs/
+node_modules/
+review/
+.scaffold/
 .DS_Store
 .env
-test.pdf
+*.xpi
+*.conllu
+# Local NLP model weights (never committed to source repository)
+models/
+*.model.json
+*.model.json.gz

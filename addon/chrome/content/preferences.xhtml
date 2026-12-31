@@ -1,130 +1,138 @@
 <linkset>
   <html:link rel="localization" href="__addonRef__-preferences.ftl" />
 </linkset>
-<groupbox>
+
+<!-- Section 1: Themes (Template Library, Editor & Live Preview) -->
+<groupbox id="__addonRef__-themes-group">
   <label>
-    <html:h2 data-l10n-id="basic-title"></html:h2>
+    <html:h2 data-l10n-id="themes-title"></html:h2>
   </label>
-  <checkbox id="__addonRef__-enableBionicReader" preference="__prefsPrefix__.enableBionicReader"
-    data-l10n-id="enableBionicReader" native="true" />
+  <html:div class="cb-note">
+    Built-in themes are read-only templates. Duplicate a built-in theme to customize its palette or defaults. Editing a theme template is separate from editing Global overrides below.
+  </html:div>
+
+  <html:div class="cb-row cb-toolbar">
+    <html:select id="__addonRef__-themeList" class="cb-select"></html:select>
+    <html:button id="__addonRef__-themeNew" type="button">New</html:button>
+    <html:button id="__addonRef__-themeDuplicate" type="button">Duplicate</html:button>
+    <html:button id="__addonRef__-themeRename" type="button">Rename</html:button>
+    <html:button id="__addonRef__-themeDelete" type="button">Delete</html:button>
+    <html:button id="__addonRef__-themeImport" type="button">Import JSON</html:button>
+    <html:button id="__addonRef__-themeExport" type="button">Export JSON</html:button>
+  </html:div>
+
+  <html:div id="__addonRef__-themeStatus" class="cb-status" role="status"></html:div>
+
+  <html:div id="__addonRef__-themeActionDrawer" class="cb-drawer" hidden="true"></html:div>
+
+  <html:div id="__addonRef__-themeEditor" class="cb-card">
+    <html:div class="cb-row cb-space-between">
+      <html:strong id="__addonRef__-editorTitle">Golden Meadow (Built-in · Read-only)</html:strong>
+      <html:span id="__addonRef__-editorBadge" class="cb-badge">Built-in Palette (Approved)</html:span>
+    </html:div>
+
+    <html:div class="cb-row cb-gap-md" style="margin-top:8px;">
+      <html:label class="cb-inline-label">Edit palette:</html:label>
+      <html:button id="__addonRef__-editorModeLight" type="button" class="cb-tab-btn">Light</html:button>
+      <html:button id="__addonRef__-editorModeDark" type="button" class="cb-tab-btn">Dark</html:button>
+      <html:span class="cb-spacer"></html:span>
+      <html:label class="cb-inline-label">Bionic ratio:</html:label>
+      <html:input id="__addonRef__-editorRatio" type="range" min="0" max="100" step="5" style="width:110px;"></html:input>
+      <html:span id="__addonRef__-editorRatioVal" class="cb-num">50%</html:span>
+    </html:div>
+
+    <html:div id="__addonRef__-editorCategories" class="cb-cat-grid"></html:div>
+
+    <html:div class="cb-row cb-space-between" style="margin-top:8px;">
+      <html:span id="__addonRef__-editorReadonlyNote" class="cb-note-inline"></html:span>
+      <html:button id="__addonRef__-editorSave" type="button">Save theme template</html:button>
+    </html:div>
+  </html:div>
+
+  <!-- Live Academic Visual Preview -->
+  <html:div class="cb-card" id="__addonRef__-previewCard">
+    <html:div class="cb-row cb-space-between">
+      <html:strong>Live Preview</html:strong>
+      <html:div class="cb-row cb-gap-sm">
+        <html:select id="__addonRef__-previewSample" class="cb-select-sm">
+          <html:option value="ir-polsci">IR / Political Science</html:option>
+          <html:option value="quant-socsci">Quantitative Social Science</html:option>
+        </html:select>
+        <html:button id="__addonRef__-previewLight" type="button" class="cb-tab-btn">Light</html:button>
+        <html:button id="__addonRef__-previewDark" type="button" class="cb-tab-btn">Dark</html:button>
+      </html:div>
+    </html:div>
+    <html:div id="__addonRef__-livePreviewBox" class="cb-preview-box cb-preview-light"></html:div>
+    <html:div class="cb-note-inline" style="margin-top:4px;">
+      Visual preview using pre-labeled academic text — not a live NLP accuracy demo. Changes here do not modify open PDFs until saved.
+    </html:div>
+  </html:div>
+</groupbox>
+
+<!-- Section 2: Defaults (Global Theme & Explicit Global Overrides) -->
+<groupbox id="__addonRef__-defaults-group">
+  <label>
+    <html:h2 data-l10n-id="defaults-title"></html:h2>
+  </label>
+  <html:div class="cb-note">
+    Configures the Global default theme and optional sparse Global overrides (separate from theme templates). Collection and per-PDF overrides take precedence.
+  </html:div>
+
+  <html:div class="cb-row cb-gap-md" style="margin:6px 0;">
+    <html:label class="cb-inline-label">
+      <html:input id="__addonRef__-globalMasterEnable" type="checkbox"></html:input>
+      Enable Bionic Reading globally (independent of theme)
+    </html:label>
+  </html:div>
+
+  <html:div class="cb-row cb-gap-md" style="margin:6px 0;">
+    <html:label class="cb-inline-label" for="__addonRef__-globalThemeSelect">Global default theme:</html:label>
+    <html:select id="__addonRef__-globalThemeSelect" class="cb-select"></html:select>
+    <html:span class="cb-spacer"></html:span>
+    <html:label class="cb-inline-label">Global Bionic ratio:</html:label>
+    <html:input id="__addonRef__-globalRatio" type="range" min="0" max="100" step="5" style="width:110px;"></html:input>
+    <html:span id="__addonRef__-globalRatioVal" class="cb-num">50%</html:span>
+  </html:div>
+
+  <html:div id="__addonRef__-globalCategories" class="cb-cat-grid"></html:div>
+
+  <html:div class="cb-row cb-gap-md" style="margin-top:8px;">
+    <html:button id="__addonRef__-globalClearOverrides" type="button">Clear global visual overrides</html:button>
+    <html:button id="__addonRef__-globalRestoreDefaults" type="button">Restore sparse Golden Meadow defaults</html:button>
+  </html:div>
+  <html:div id="__addonRef__-globalStatus" class="cb-status" role="status"></html:div>
+</groupbox>
+
+<!-- Section 3: Advanced (Language Policies, Runtime & Safety Settings) -->
+<groupbox id="__addonRef__-advanced-group">
+  <label>
+    <html:h2 data-l10n-id="advanced-title"></html:h2>
+  </label>
   <checkbox id="__addonRef__-enableReaderToolbarButton" preference="__prefsPrefix__.enableReaderToolbarButton"
-    data-l10n-id="enableReaderToolbarButton" native="true"
-    oncommand="Zotero.__addonInstance__.hooks.onShowRestartDialog();" />
-  <hbox align="center">
+    data-l10n-id="enableReaderToolbarButton" native="true" />
+  <hbox align="center" style="margin-top:6px;">
     <html:label data-l10n-id="disableForLanguages" for="__addonRef__-disableForLanguages"></html:label>
     <html:input id="__addonRef__-disableForLanguages" preference="__prefsPrefix__.disableForLanguages"
       data-l10n-id="disableForLanguagesInput" type="text"></html:input>
   </hbox>
-</groupbox>
-<groupbox id="__addonRef__-parsing">
-  <label>
-    <html:h2 data-l10n-id="parsing-title"></html:h2>
-  </label>
-  <hbox align="center">
+  <hbox align="center" style="margin-top:6px;">
     <html:label data-l10n-id="opacityContrast" for="__addonRef__-opacityContrast"></html:label>
     <html:input id="__addonRef__-opacityContrast" preference="__prefsPrefix__.opacityContrast" type="number" min="1"
       max="5" step="1"></html:input>
   </hbox>
-  <hbox align="center">
+  <hbox align="center" style="margin-top:6px;">
     <html:label data-l10n-id="weightContrast" for="__addonRef__-weightContrast"></html:label>
     <html:input id="__addonRef__-weightContrast" preference="__prefsPrefix__.weightContrast" type="number" min="1"
       max="5" step="1"></html:input>
   </hbox>
-  <hbox align="center">
+  <hbox align="center" style="margin-top:6px;">
     <html:label data-l10n-id="weightOffset" for="__addonRef__-weightOffset"></html:label>
     <html:input id="__addonRef__-weightOffset" preference="__prefsPrefix__.weightOffset" type="number" min="-3" max="3"
       step="1"></html:input>
   </hbox>
-  <hbox align="center">
-    <html:label data-l10n-id="parsingOffset" for="__addonRef__-parsingOffset"></html:label>
-    <html:input id="__addonRef__-parsingOffset" preference="__prefsPrefix__.parsingOffset" type="number" min="-5"
-      max="5" step="1"></html:input>
-  </hbox>
-  <vbox no-highlight="true">
-    <html:div id="__addonRef__-parsingPreview">Zotero is a free, easy-to-use tool to help you collect, organize,
-      annotate, cite, and share research.</html:div>
-    <hbox id="__addonRef__-parsingPreviewWarning" align="center">
-      <html:img src="chrome://zotero/skin/20/universal/error.svg"></html:img>
-      <html:div data-l10n-id="parsingPreviewWarning"></html:div>
-    </hbox>
-  </vbox>
-</groupbox>
-
-<groupbox id="__addonRef__-verbs">
-  <label>
-    <html:h2 data-l10n-id="highlights-title"></html:h2>
-  </label>
-  <!-- 动词高亮 -->
-  <vbox>
-    <checkbox id="__addonRef__-highlightVerbs" preference="__prefsPrefix__.highlightVerbs" data-l10n-id="highlightVerbs"
-      native="true" />
-    <hbox align="center" class="color-picker-container">
-      <html:label data-l10n-id="verbHighlightColor" for="__addonRef__-verbHighlightColor"></html:label>
-      <html:input id="__addonRef__-verbHighlightColor" preference="__prefsPrefix__.verbHighlightColor" type="color"
-        class="color-picker">
-      </html:input>
-      <html:div class="color-presets">
-        <html:div class="color-preset" style="background-color: #FF5252;" data-color="#FF5252"
-          data-target="__addonRef__-verbHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #FF9800;" data-color="#FF9800"
-          data-target="__addonRef__-verbHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #FF4081;" data-color="#FF4081"
-          data-target="__addonRef__-verbHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #9C27B0;" data-color="#9C27B0"
-          data-target="__addonRef__-verbHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #673AB7;" data-color="#673AB7"
-          data-target="__addonRef__-verbHighlightColor"></html:div>
-      </html:div>
-    </hbox>
-  </vbox>
-
-  <!-- 名词高亮 -->
-  <vbox>
-    <checkbox id="__addonRef__-highlightNouns" preference="__prefsPrefix__.highlightNouns" data-l10n-id="highlightNouns"
-      native="true" />
-    <hbox align="center" class="color-picker-container">
-      <html:label data-l10n-id="nounHighlightColor" for="__addonRef__-nounHighlightColor"></html:label>
-      <html:input id="__addonRef__-nounHighlightColor" preference="__prefsPrefix__.nounHighlightColor" type="color"
-        class="color-picker">
-      </html:input>
-      <html:div class="color-presets">
-        <html:div class="color-preset" style="background-color: #5252FF;" data-color="#5252FF"
-          data-target="__addonRef__-nounHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #2196F3;" data-color="#2196F3"
-          data-target="__addonRef__-nounHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #00BCD4;" data-color="#00BCD4"
-          data-target="__addonRef__-nounHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #4CAF50;" data-color="#4CAF50"
-          data-target="__addonRef__-nounHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #8BC34A;" data-color="#8BC34A"
-          data-target="__addonRef__-nounHighlightColor"></html:div>
-      </html:div>
-    </hbox>
-  </vbox>
-
-  <!-- 连词高亮 -->
-  <vbox>
-    <checkbox id="__addonRef__-highlightConjunctions" preference="__prefsPrefix__.highlightConjunctions" data-l10n-id="highlightConjunctions"
-      native="true" />
-    <hbox align="center" class="color-picker-container">
-      <html:label data-l10n-id="conjunctionHighlightColor" for="__addonRef__-conjunctionHighlightColor"></html:label>
-      <html:input id="__addonRef__-conjunctionHighlightColor" preference="__prefsPrefix__.conjunctionHighlightColor" type="color"
-        class="color-picker">
-      </html:input>
-      <html:div class="color-presets">
-        <html:div class="color-preset" style="background-color: #FFA500;" data-color="#FFA500"
-          data-target="__addonRef__-conjunctionHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #FF9800;" data-color="#FF9800"
-          data-target="__addonRef__-conjunctionHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #FF7043;" data-color="#FF7043"
-          data-target="__addonRef__-conjunctionHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #F57C00;" data-color="#F57C00"
-          data-target="__addonRef__-conjunctionHighlightColor"></html:div>
-        <html:div class="color-preset" style="background-color: #FB8C00;" data-color="#FB8C00"
-          data-target="__addonRef__-conjunctionHighlightColor"></html:div>
-      </html:div>
-    </hbox>
-  </vbox>
+  <html:div class="cb-note-inline" style="margin-top:8px;">
+    Legacy parsingOffset and duplicate visual color controls have been retired; use the Themes and Defaults sections above (single source of truth: ThemeRuntime).
+  </html:div>
 </groupbox>
 
 <vbox id="__addonRef__-pluginInfo">
