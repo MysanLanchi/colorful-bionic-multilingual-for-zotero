@@ -162,6 +162,7 @@ Beiträge sind nach der Veröffentlichung des Repositories willkommen (bitte kei
 
 ## Urheberschaft, Lizenz & Offenlegung KI-gestützter Entwicklung
 
+- **Repository:** [MysanLanchi/colorful-bionic-multilingual-for-zotero](https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero)
 - **Lizenz:** [GNU Affero General Public License v3.0 oder neuer (`AGPL-3.0-or-later`)](./LICENSE). Eingebettete Laufzeitabhängigkeiten (`compromise`, `de-compromise`, `efrt`, `suffix-thumb`, `zotero-plugin-toolkit`) stehen unter der `MIT`-Lizenz; vollständige Copyright-Hinweise und Lizenztexte liegen dem `.xpi`-Paket in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md) bei.
 - **Upstream-Projekte:**
   - [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic) (`v1.1.0`, Commit `e82cd91c62811be9c2f69f026caa570bcf3f7b24`) von DrUsagi (Shaohui Wang)

@@ -1,5 +1,6 @@
 # Colorful-Bionic Multilingual for Zotero v1.2.0 — Release Notes
 
+- **Repository:** `https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero`
 - **Version:** `1.2.0` (Tag: `v1.2.0`)
 - **Add-on ID:** `colorful-bionic-multilingual@mysanlanchi.github.io`
 - **Accepted Package:** `colorful-bionic-multilingual-1.2.0.xpi` (`508,239` bytes, `19` allowlisted entries, `SOURCE_DATE_EPOCH=1798737398`)

@@ -162,6 +162,7 @@ Contributions (bug reports, documentation improvements, rule fixes, or tests) ar
 
 ## Attribution, License & AI-Assisted Development Disclosure
 
+- **Repository:** [MysanLanchi/colorful-bionic-multilingual-for-zotero](https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero)
 - **License:** [GNU Affero General Public License v3.0 or later (`AGPL-3.0-or-later`)](./LICENSE). Built-in runtime dependencies (`compromise`, `de-compromise`, `efrt`, `suffix-thumb`, `zotero-plugin-toolkit`) are `MIT`-licensed; verbatim copyright notices and full license texts are bundled inside the `.xpi` in [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md).
 - **Upstream Projects:**
   - [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic) (`v1.1.0`, commit `e82cd91c62811be9c2f69f026caa570bcf3f7b24`) by DrUsagi (Shaohui Wang)

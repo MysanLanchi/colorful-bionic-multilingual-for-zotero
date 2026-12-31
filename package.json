@@ -12,9 +12,9 @@
   "author": "DrUsagi (original), MysanLanchi",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MysanLanchi/colorful-bionic-multilingual.git"
+    "url": "https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero.git"
   },
-  "homepage": "https://github.com/MysanLanchi/colorful-bionic-multilingual",
+  "homepage": "https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "start": "zotero-plugin serve",

@@ -162,6 +162,7 @@
 
 ## 致谢、许可证与 AI 辅助开发声明
 
+- **项目仓库：** [MysanLanchi/colorful-bionic-multilingual-for-zotero](https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero)
 - **开源协议：** [GNU Affero General Public License v3.0 或更高版本（`AGPL-3.0-or-later`）](./LICENSE)。打包进 `.xpi` 的运行时依赖（`compromise`、`de-compromise`、`efrt`、`suffix-thumb`、`zotero-plugin-toolkit`）均为 `MIT` 协议，其原始版权声明与完整许可文本已随包收录于 [`THIRD_PARTY_LICENSES.md`](./THIRD_PARTY_LICENSES.md)。
 - **上游项目：**
   - [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic)（`v1.1.0`，commit `e82cd91c62811be9c2f69f026caa570bcf3f7b24`），作者 DrUsagi (Shaohui Wang)
