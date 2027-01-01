@@ -103,7 +103,7 @@ Einzelne Kategoriefarben lassen sich live über den nativen System-Farbwähler �
 
 | Anforderung | Unterstützter Bereich |
 | --- | --- |
-| **Zotero** | `10.0` – `11.*` (Gecko `>= 140`; `1.2.0` auf Zotero **`10.0.12`** geprüft, `1.2.1` RC ergänzt Zotero-`11.*`-Kompatibilität vorbehaltlich abschließender GUI-Abnahme des öffentlichen XPI unter Zotero 10 & 11; ältere Zotero-7/8-Versionen werden nicht zugesichert) |
+| **Zotero** | `10.0` – `11.*` (Gecko `>= 140`; `1.2.1` manuelle GUI-Abnahme unter **Zotero 10** und **Zotero 11** bestanden; ältere Zotero-7/8-Versionen werden nicht zugesichert) |
 | **PDF-Reader** | Standard-PDF-Reader von Zotero (Einzel- und vertikale geteilte Ansicht, Hell- & Dunkelmodus) |
 | **Zotero Reading Mode** | **Nicht unterstützt** (ausdrücklich ausgeschlossen und automatisch übersprungen) |
 | **Externe Laufzeitumgebungen** | Nicht erforderlich (kein Python, Node.js oder externer NLP-Dienst zur Laufzeit) |

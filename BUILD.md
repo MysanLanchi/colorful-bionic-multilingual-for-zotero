@@ -82,7 +82,7 @@ Every published `.xpi` release on GitHub must be accompanied by:
 - `package-lock.json` and build scripts used to generate the `.xpi`.
 - `SHA256SUMS.txt` covering the `.xpi` and source reference metadata.
 
-*(Current RC `1.2.1` binary package `colorful-bionic-multilingual-1.2.1.xpi`: `SOURCE_DATE_EPOCH=1798804200`, `508,353` bytes, `19` allowlisted files including `LICENSE`, `NOTICE.md`, `COPYRIGHT.md`, and `THIRD_PARTY_LICENSES.md`, SHA-256 `a13413d837922590466b149f7cb7dea20804420259d82c82cff3232146f8de90`. Previous accepted `1.2.0` package: `SOURCE_DATE_EPOCH=1798737398`, `508,239` bytes, SHA-256 `d5cf357e48968a284846b1fe400a27c899c7b986174b446852dfcb7ebfd2ac9f`.)*
+*(Accepted `1.2.1` binary package `colorful-bionic-multilingual-1.2.1.xpi`: `SOURCE_DATE_EPOCH=1798804200`, `508,353` bytes, `19` allowlisted files including `LICENSE`, `NOTICE.md`, `COPYRIGHT.md`, and `THIRD_PARTY_LICENSES.md`, SHA-256 `a13413d837922590466b149f7cb7dea20804420259d82c82cff3232146f8de90`. Previous accepted `1.2.0` package: `SOURCE_DATE_EPOCH=1798737398`, `508,239` bytes, SHA-256 `d5cf357e48968a284846b1fe400a27c899c7b986174b446852dfcb7ebfd2ac9f`.)*
 
 ---
 

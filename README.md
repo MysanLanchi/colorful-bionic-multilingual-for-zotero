@@ -103,7 +103,7 @@ Adjust individual category colors live using the native OS color picker without 
 
 | Requirement | Supported Range |
 | --- | --- |
-| **Zotero** | `10.0` – `11.*` (Gecko `>= 140`; `1.2.0` verified on Zotero **`10.0.12`**, `1.2.1` RC adds Zotero `11.*` compatibility pending final public-XPI GUI acceptance on Zotero 10 & 11; older Zotero 7/8 builds are not tested or claimed) |
+| **Zotero** | `10.0` – `11.*` (Gecko `>= 140`; `1.2.1` manual GUI acceptance passed on both **Zotero 10** and **Zotero 11**; older Zotero 7/8 builds are not tested or claimed) |
 | **PDF Reader** | Standard Zotero PDF Reader (single view & vertical split view, Light & Dark page appearance) |
 | **Zotero Reading Mode** | **Not supported** (explicitly excluded and automatically bypassed) |
 | **External Runtimes** | None required (no Python, Node.js, or external NLP service at runtime) |
