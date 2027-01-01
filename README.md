@@ -116,9 +116,11 @@ Adjust individual category colors live using the native OS color picker without 
 
 ### Installation
 1. Download `colorful-bionic-multilingual-1.2.1.xpi` and verify its SHA-256 checksum (`SHA256SUMS.txt` when published on GitHub Releases).
-2. In Zotero 10 or 11, open **Tools → Plugins**.
-3. Click the gear icon and choose **Install Add-on From File…**.
-4. Select the `.xpi` file, restart Zotero if prompted, open a PDF, and click the **BIO** toolbar button.
+   **[Download the latest release](https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero/releases)
+   ⚠️Please download the `.xpi.` file under **Assets**
+3. In Zotero 10 or 11, open **Tools → Plugins**.
+4. Click the gear icon and choose **Install Add-on From File…**.
+5. Select the `.xpi` file, restart Zotero if prompted, open a PDF, and click the **BIO** toolbar button.
 
 ### Manual Updates
 This release uses a **manual update policy** (no automatic GitHub updates, no auto-download, no telemetry). Because Zotero 10/11 requires a syntactically valid `https://` `applications.zotero.update_url` field in `manifest.json`, this package uses the RFC 6761 reserved non-resolvable placeholder `https://colorful-bionic-multilingual.invalid/update.json`. To update, download a verified new `.xpi` manually and install it over the existing version.
