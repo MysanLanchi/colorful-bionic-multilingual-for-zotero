@@ -116,9 +116,11 @@
 
 ### 安装
 1. 下载 `colorful-bionic-multilingual-1.2.1.xpi`，并在 GitHub Releases 发布后核对对应的 `SHA256SUMS.txt` 校验值。
-2. 打开 Zotero 10 或 11 的 **工具 → 插件**（**Tools → Plugins**）。
-3. 点击右上角齿轮图标，选择 **从文件安装插件…**。
-4. 选择 `.xpi` 文件，按提示重启 Zotero，打开 PDF 后点击工具栏的 **BIO** 按钮即可。
+      **[下载最新版本](https://github.com/MysanLanchi/colorful-bionic-multilingual-for-zotero/releases)**
+   ⚠️请在**Assets**中下载`.xpi.` 文件
+3. 打开 Zotero 10 或 11 的 **工具 → 插件**（**Tools → Plugins**）。
+4. 点击右上角齿轮图标，选择 **从文件安装插件…**。
+5. 选择 `.xpi` 文件，按提示重启 Zotero，打开 PDF 后点击工具栏的 **BIO** 按钮即可。
 
 ### 手动更新
 本版本采用**手动更新策略**，不包含 GitHub 自动更新、自动下载或任何遥测功能。由于 Zotero 10/11 强制要求 `manifest.json` 中提供合法的 `https://` `applications.zotero.update_url` 字段，本包使用 RFC 6761 永久保留的不可解析域名 `https://colorful-bionic-multilingual.invalid/update.json` 作为占位符。更新时请手动下载经校验的新版 `.xpi` 覆盖安装。
