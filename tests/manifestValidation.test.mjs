@@ -41,14 +41,14 @@ function assertValidZotero10Manifest(manifest, { allowTemplateTokens }) {
   assert.equal(zotero.update_url.includes("personal"), false);
 
   assert.equal(zotero.strict_min_version, "10.0");
-  assert.equal(zotero.strict_max_version, "10.*");
+  assert.equal(zotero.strict_max_version, "11.*");
   assert.equal(gecko.strict_min_version, "140");
 
   if (!allowTemplateTokens) {
     const serialized = JSON.stringify(manifest);
     assert.equal(/__[a-zA-Z]+__/.test(serialized), false, "No unreplaced template tokens allowed");
     assert.equal(manifest.name, PKG.config.addonName);
-    assert.equal(manifest.version, "1.2.0");
+    assert.equal(manifest.version, PKG.version);
     assert.equal(zotero.id, PKG.config.addonID);
     assert.equal(gecko.id, PKG.config.addonID);
   }

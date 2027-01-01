@@ -4,7 +4,7 @@ This repository hosts **Colorful-Bionic Multilingual for Zotero** (`AGPL-3.0-or-
 
 ## 1. Core Boundaries
 
-- **Local-First Runtime:** Keep all NLP and PDF highlighting strictly offline inside Zotero 10 (`10.0`–`10.*`, Gecko `140`). Never introduce external NLP APIs, telemetry, or automatic model downloads.
+- **Local-First Runtime:** Keep all NLP and PDF highlighting strictly offline inside Zotero 10 & 11 (`10.0`–`11.*`, Gecko `>= 140`). Never introduce external NLP APIs, telemetry, or automatic model downloads.
 - **Forbidden Repository Assets:** Never commit model weights (`models/`, `*.model.json*`), third-party annotated corpora (`*.conllu`), credentials, private keys, `.env` secrets, local user filesystem paths, or copyrighted/private PDFs.
 - **Licensing Hygiene:** Preserve `AGPL-3.0-or-later` licensing, upstream attribution (`DrUsagi`, `windingwind`), and full copyright notices/license texts for all bundled runtime dependencies inside `THIRD_PARTY_LICENSES.md` and the packaged `.xpi`.
 
@@ -26,4 +26,4 @@ This repository hosts **Colorful-Bionic Multilingual for Zotero** (`AGPL-3.0-or-
   - `npm test`
   - `SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) npm run build:public`
   - `npm audit`
-- Never claim Zotero 10 GUI verification without running the built `.xpi` in an isolated Zotero 10 profile.
+- Never claim Zotero 10/11 GUI verification without running the built `.xpi` in isolated Zotero 10/11 profiles.

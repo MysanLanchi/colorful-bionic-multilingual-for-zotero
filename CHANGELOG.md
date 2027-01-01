@@ -3,6 +3,27 @@
 All notable changes to **Colorful-Bionic Multilingual for Zotero** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with explicit upstream attribution and AI-assisted development disclosure.
 
+## [1.2.1] — 2027-01-01 (Release Candidate)
+
+### Zotero 10 / 11 Dual-Version Compatibility
+
+Minimal compatibility patch release on top of [`v1.2.0`](#120--2026-12-31) enabling a single deterministic `.xpi` package to install and run on both **Zotero 10** (`10.0`–`10.*`, Gecko `140`) and **Zotero 11** (`11.*`, Gecko `153`). No changes to NLP engines, PDF.js `showText` / `PageTextPlanner` logic, built-in themes, licensing, update policy, or plugin identity.
+
+#### Changed / Fixed
+- **Manifest Compatibility Range (`addon/manifest.json`):** Raised `applications.zotero.strict_max_version` from `"10.*"` to `"11.*"` while retaining `strict_min_version: "10.0"`, Gecko `>= 140`, `colorful-bionic-multilingual@mysanlanchi.github.io`, and manual RFC 6761 `update_url` (`https://colorful-bionic-multilingual.invalid/update.json`).
+- **Gecko 153 Subscript Loading (`addon/bootstrap.js`):** Normalized `rootURI` trailing slash before constructing `chrome/content/scripts/colorfulBionicMultilingual.js`, and feature-detected `Services.scriptloader.loadSubScriptWithOptions(scriptURL, { target: ctx, allowUnsafeURL: true })` (Mozilla Bug 1974213 / Gecko 153) with automatic fallback to `Services.scriptloader.loadSubScript(scriptURL, ctx)` on Zotero 10 / Gecko 140.
+- **Multi-Window View Menu Targeting (`src/modules/menu.ts`):** In `getMenuTargetFromZotero()`, preferred `context.menuElem?.ownerDocument?.defaultView?.Zotero_Tabs?.selectedID` before `Zotero.getMainWindow()?.Zotero_Tabs?.selectedID`, avoiding reliance on removed `ownerGlobal` in Gecko 153 and fixing active-tab resolution across multiple Zotero 11 windows.
+- **Compatibility Regression Tests (`tests/zotero11Compat.test.mjs`):** Added 4 unit tests covering `rootURI` normalization, `loadSubScriptWithOptions` / `loadSubScript` dispatch, multi-window `menu.ts` tab resolution, and manifest compatibility bounds; updated `manifestValidation.test.mjs`, `phase6bDeCompromise.test.mjs`, and `phase6bR1Remediation.test.mjs` for `1.2.1` / `11.*`.
+- **Packaging Metadata (`package.json` / `package-lock.json`):** Bumped version to `1.2.1` and updated description to Zotero 10 & 11. Kept `zotero-plugin.config.ts` build target at `firefox140`.
+
+#### Release Candidate Verification
+- `tsc --noEmit`: 0 errors; `npm audit`: 0 vulnerabilities.
+- `npm test`: `127/129` passed, `0` failed, `2` skipped (optional `CB_DE_MODEL_PATH` local German perceptron model tests, excluded from public pure-AGPL+MIT edition).
+- Deterministic RC artifact: `colorful-bionic-multilingual-1.2.1.xpi` (`508,353` bytes, `19` allowlisted entries, `SOURCE_DATE_EPOCH=1798804200`, SHA-256 `a13413d837922590466b149f7cb7dea20804420259d82c82cff3232146f8de90`).
+- **Pending before final publication:** Live isolated-profile GUI verification of the built public `1.2.1` `.xpi` on both Zotero `10.0.12` and Zotero `11.0.1`.
+
+---
+
 ## [1.2.0] — 2026-12-31
 
 ### Summary of Derivative Release Since Upstream `v1.1.0` (`e82cd91`)

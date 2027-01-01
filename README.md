@@ -2,7 +2,7 @@
 
 **English** | [简体中文](./README.zh-CN.md) | [Deutsch](./README.de.md)
 
-An independent, offline-first Zotero 10 PDF reading-assistance extension that combines **part-of-speech (POS) color highlighting** with **adjustable Bionic Reading-style emphasis**, a **Light/Dark theme system with collection inheritance**, and **out-of-the-box English and German NLP support**.
+An independent, offline-first Zotero 10 & 11 PDF reading-assistance extension that combines **part-of-speech (POS) color highlighting** with **adjustable Bionic Reading-style emphasis**, a **Light/Dark theme system with collection inheritance**, and **out-of-the-box English and German NLP support**.
 
 > **Independent Fork Disclaimer:** Colorful-Bionic Multilingual for Zotero is an independent derivative of [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic), which itself builds upon [windingwind/bionic-for-zotero](https://github.com/windingwind/bionic-for-zotero). It is **not affiliated with, endorsed by, or an official release of** `DrUsagi` or `windingwind`.
 
@@ -14,7 +14,7 @@ An independent, offline-first Zotero 10 PDF reading-assistance extension that co
 
 ## Key Features
 
-- **Zotero 10 Native Integration:** Built for Zotero 10 (`10.0`–`10.*`, Firefox 140 ESR / PDF.js 5.7+), using Zotero's native `MenuManager` API and fail-safe Canvas `showText` / `executeOperatorList` hooks with automatic fallback to native PDF rendering.
+- **Zotero 10 & 11 Native Integration:** Built for Zotero 10 & 11 (`10.0`–`11.*`, Gecko `>= 140` / PDF.js 5.7+), using Gecko 153-compatible `Services.scriptloader.loadSubScriptWithOptions` (with fallback to `loadSubScript`), Zotero's native `MenuManager` API with multi-window tab targeting, and fail-safe Canvas `showText` / `executeOperatorList` hooks with automatic fallback to native PDF rendering.
 - **100% Local Processing:** All text analysis and highlighting run offline inside Zotero. Document text is never sent to external servers or APIs, and no Python runtime or separate model download is required.
 - **English & German Out of the Box:** Supports both English (`compromise@14.22.1`) and German (`de-compromise@0.2.0`) immediately upon installation, with an attachment-level Language Router (`Auto` / `English` / `Deutsch` / `Off`).
 - **POS Coloring & Bionic Emphasis:** Highlights up to six visual categories (**Nouns, Verbs, Conjunctions, Adjectives, Adverbs, Punctuation**) with independent toggles and an adjustable **0%–100% Bionic emphasis ratio** (`0%` = color-only mode; punctuation never participates in word-prefix bolding).
@@ -103,7 +103,7 @@ Adjust individual category colors live using the native OS color picker without 
 
 | Requirement | Supported Range |
 | --- | --- |
-| **Zotero** | `10.0` – `10.*` (verified on Zotero **`10.0.12`**; older Zotero 7/8 builds are not tested or claimed) |
+| **Zotero** | `10.0` – `11.*` (Gecko `>= 140`; `1.2.0` verified on Zotero **`10.0.12`**, `1.2.1` RC adds Zotero `11.*` compatibility pending final public-XPI GUI acceptance on Zotero 10 & 11; older Zotero 7/8 builds are not tested or claimed) |
 | **PDF Reader** | Standard Zotero PDF Reader (single view & vertical split view, Light & Dark page appearance) |
 | **Zotero Reading Mode** | **Not supported** (explicitly excluded and automatically bypassed) |
 | **External Runtimes** | None required (no Python, Node.js, or external NLP service at runtime) |
@@ -115,13 +115,13 @@ Adjust individual category colors live using the native OS color picker without 
 > **Conflict Warning (Other Colorful-Bionic Variants):** Do **not** keep two Colorful-Bionic or Bionic-for-Zotero plugins enabled at the same time. Both patch PDF.js `CanvasGraphics.showText`. Colorful-Bionic Multilingual uses its own patch owner ID (`colorful-bionic-multilingual:showText:v1`) and refuses to overwrite or uninstall another variant's active patch—disable any older variant before enabling this extension.
 
 ### Installation
-1. Download `colorful-bionic-multilingual-1.2.0.xpi` and verify its SHA-256 checksum (`SHA256SUMS.txt` when published on GitHub Releases).
-2. In Zotero 10, open **Tools → Plugins**.
+1. Download `colorful-bionic-multilingual-1.2.1.xpi` and verify its SHA-256 checksum (`SHA256SUMS.txt` when published on GitHub Releases).
+2. In Zotero 10 or 11, open **Tools → Plugins**.
 3. Click the gear icon and choose **Install Add-on From File…**.
 4. Select the `.xpi` file, restart Zotero if prompted, open a PDF, and click the **BIO** toolbar button.
 
 ### Manual Updates
-This release uses a **manual update policy** (no automatic GitHub updates, no auto-download, no telemetry). Because Zotero 10 requires a syntactically valid `https://` `applications.zotero.update_url` field in `manifest.json`, this package uses the RFC 6761 reserved non-resolvable placeholder `https://colorful-bionic-multilingual.invalid/update.json`. To update, download a verified new `.xpi` manually and install it over the existing version.
+This release uses a **manual update policy** (no automatic GitHub updates, no auto-download, no telemetry). Because Zotero 10/11 requires a syntactically valid `https://` `applications.zotero.update_url` field in `manifest.json`, this package uses the RFC 6761 reserved non-resolvable placeholder `https://colorful-bionic-multilingual.invalid/update.json`. To update, download a verified new `.xpi` manually and install it over the existing version.
 
 ### Uninstallation
 Disable or remove **Colorful-Bionic Multilingual** in **Tools → Plugins** and reopen any open PDF tabs. Native PDF.js rendering is restored without altering PDFs, annotations, notes, or your Zotero database.

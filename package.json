@@ -1,7 +1,7 @@
 {
   "name": "colorful-bionic-multilingual",
-  "version": "1.2.0",
-  "description": "Multilingual bionic reading and POS highlighting extension for Zotero 10 (English & German out of the box).",
+  "version": "1.2.1",
+  "description": "Multilingual bionic reading and POS highlighting extension for Zotero 10 & 11 (English & German out of the box).",
   "config": {
     "addonName": "Colorful-Bionic Multilingual",
     "addonID": "colorful-bionic-multilingual@mysanlanchi.github.io",

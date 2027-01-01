@@ -387,7 +387,7 @@ test("Phase 6B [7]: Custom developer LanguageAdapter hook plugs cleanly into Lan
 test("Phase 6B [8]: Public identity, Manual update policy & upstream-only migration invariants", () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO, "package.json"), "utf8"));
   assert.equal(pkg.name, "colorful-bionic-multilingual");
-  assert.equal(pkg.version, "1.2.0");
+  assert.equal(pkg.version, "1.2.1");
   assert.equal(pkg.config.addonID, "colorful-bionic-multilingual@mysanlanchi.github.io");
   assert.equal(pkg.config.addonRef, "colorfulBionicMultilingual");
   assert.equal(pkg.config.addonInstance, "ColorfulBionicMultilingual");
@@ -399,6 +399,7 @@ test("Phase 6B [8]: Public identity, Manual update policy & upstream-only migrat
     "https://colorful-bionic-multilingual.invalid/update.json",
   );
   assert.equal(manifest.applications.zotero.strict_min_version, "10.0");
+  assert.equal(manifest.applications.zotero.strict_max_version, "11.*");
 
   // Migration only reads original upstream `extensions.colorfulBionic.*`
   assert.equal(LEGACY_PREFS_PREFIX, "extensions.colorfulBionic");

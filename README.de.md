@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md) | **Deutsch**
 
-Eine unabhängige, vollständig lokal arbeitende Zotero-10-Erweiterung zur PDF-Lesehilfe. Sie kombiniert **farbige Wortart-Hervorhebung (POS)** mit **einstellbarer Betonung im Stil von Bionic Reading**, einem **Hell-/Dunkel-Themesystem mit Sammlungsvererbung** sowie **sofort einsatzbereiter englischer und deutscher NLP-Unterstützung**.
+Eine unabhängige, vollständig lokal arbeitende Zotero-10/11-Erweiterung zur PDF-Lesehilfe. Sie kombiniert **farbige Wortart-Hervorhebung (POS)** mit **einstellbarer Betonung im Stil von Bionic Reading**, einem **Hell-/Dunkel-Themesystem mit Sammlungsvererbung** sowie **sofort einsatzbereiter englischer und deutscher NLP-Unterstützung**.
 
 > **Hinweis zur Unabhängigkeit:** Colorful-Bionic Multilingual for Zotero ist ein unabhängiges Derivat von [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic), das wiederum auf [windingwind/bionic-for-zotero](https://github.com/windingwind/bionic-for-zotero) basiert. Dieses Projekt steht in **keiner Verbindung zu `DrUsagi` oder `windingwind`** und ist keine offizielle Veröffentlichung der ursprünglichen Autoren.
 
@@ -14,7 +14,7 @@ Eine unabhängige, vollständig lokal arbeitende Zotero-10-Erweiterung zur PDF-L
 
 ## Funktionsumfang
 
-- **Native Zotero-10-Integration:** Entwickelt für Zotero 10 (`10.0`–`10.*`, Firefox 140 ESR / PDF.js 5.7+) mit nativer `MenuManager`-API sowie ausfallsicheren `showText`- und `executeOperatorList`-Hooks inklusive automatischem Rückfall auf das native PDF-Rendering.
+- **Native Zotero-10/11-Integration:** Entwickelt für Zotero 10 & 11 (`10.0`–`11.*`, Gecko `>= 140` / PDF.js 5.7+) mit Gecko-153-kompatiblem `Services.scriptloader.loadSubScriptWithOptions` (inkl. Fallback auf `loadSubScript`), nativer `MenuManager`-API mit Mehrfenster-Tab-Auflösung sowie ausfallsicheren `showText`- und `executeOperatorList`-Hooks inklusive automatischem Rückfall auf das native PDF-Rendering.
 - **100 % lokale Verarbeitung:** Sämtliche Textanalysen und Hervorhebungen laufen offline in Zotero. Dokumentinhalte verlassen niemals das Gerät; es werden weder Python noch externe APIs oder zusätzliche Modell-Downloads benötigt.
 - **Englisch & Deutsch sofort einsatzbereit:** Nach der Installation sind sowohl Englisch (`compromise@14.22.1`) als auch Deutsch (`de-compromise@0.2.0`) direkt nutzbar — ergänzt durch einen anhangbezogenen Language Router (`Auto` / `English` / `Deutsch` / `Off`).
 - **POS-Farben & Bionic-Betonung:** Sechs visuelle Kategorien (**Nomen, Verben, Konjunktionen, Adjektive, Adverbien, Satzzeichen**) lassen sich einzeln schalten und mit einer **Bionic-Betonung von 0 % bis 100 %** kombinieren (`0 %` = reine Farbhervorhebung; Satzzeichen werden nicht nach Wortanfangsregeln gefettet).
@@ -103,7 +103,7 @@ Einzelne Kategoriefarben lassen sich live über den nativen System-Farbwähler �
 
 | Anforderung | Unterstützter Bereich |
 | --- | --- |
-| **Zotero** | `10.0` – `10.*` (auf Zotero **`10.0.12`** geprüft; ältere Zotero-7/8-Versionen werden nicht zugesichert) |
+| **Zotero** | `10.0` – `11.*` (Gecko `>= 140`; `1.2.0` auf Zotero **`10.0.12`** geprüft, `1.2.1` RC ergänzt Zotero-`11.*`-Kompatibilität vorbehaltlich abschließender GUI-Abnahme des öffentlichen XPI unter Zotero 10 & 11; ältere Zotero-7/8-Versionen werden nicht zugesichert) |
 | **PDF-Reader** | Standard-PDF-Reader von Zotero (Einzel- und vertikale geteilte Ansicht, Hell- & Dunkelmodus) |
 | **Zotero Reading Mode** | **Nicht unterstützt** (ausdrücklich ausgeschlossen und automatisch übersprungen) |
 | **Externe Laufzeitumgebungen** | Nicht erforderlich (kein Python, Node.js oder externer NLP-Dienst zur Laufzeit) |
@@ -115,13 +115,13 @@ Einzelne Kategoriefarben lassen sich live über den nativen System-Farbwähler �
 > **Hinweis zu Konflikten mit anderen Colorful-Bionic-Versionen:** Aktivieren Sie **niemals** zwei Colorful-Bionic- bzw. Bionic-for-Zotero-Plugins gleichzeitig. Beide patchen `CanvasGraphics.showText` in PDF.js. Colorful-Bionic Multilingual verwendet die eigene Owner-ID `colorful-bionic-multilingual:showText:v1` und überschreibt oder deinstalliert keinen aktiven Patch einer anderen Variante. Deaktivieren Sie ältere Versionen vor der Aktivierung.
 
 ### Installation
-1. Laden Sie `colorful-bionic-multilingual-1.2.0.xpi` herunter und prüfen Sie die SHA-256-Prüfsumme (`SHA256SUMS.txt`, sobald ein GitHub Release veröffentlicht ist).
-2. Öffnen Sie in Zotero 10 **Werkzeuge → Plugins** (**Tools → Plugins**).
+1. Laden Sie `colorful-bionic-multilingual-1.2.1.xpi` herunter und prüfen Sie die SHA-256-Prüfsumme (`SHA256SUMS.txt`, sobald ein GitHub Release veröffentlicht ist).
+2. Öffnen Sie in Zotero 10 oder 11 **Werkzeuge → Plugins** (**Tools → Plugins**).
 3. Wählen Sie über das Zahnradsymbol **Add-on aus Datei installieren…**.
 4. Wählen Sie die `.xpi`-Datei, starten Sie Zotero bei Bedarf neu, öffnen Sie ein PDF und klicken Sie auf **BIO** in der Werkzeugleiste.
 
 ### Manuelle Aktualisierung
-Diese Version verfolgt eine **manuelle Update-Strategie** (keine automatischen GitHub-Updates, kein automatischer Download, keine Telemetrie). Da Zotero 10 in `manifest.json` eine gültige `https://`-`applications.zotero.update_url` erzwingt, nutzt das Paket den nach RFC 6761 reservierten, nicht auflösbaren Platzhalter `https://colorful-bionic-multilingual.invalid/update.json`. Für Aktualisierungen installieren Sie einfach manuell eine geprüfte neue `.xpi`-Datei.
+Diese Version verfolgt eine **manuelle Update-Strategie** (keine automatischen GitHub-Updates, kein automatischer Download, keine Telemetrie). Da Zotero 10/11 in `manifest.json` eine gültige `https://`-`applications.zotero.update_url` erzwingt, nutzt das Paket den nach RFC 6761 reservierten, nicht auflösbaren Platzhalter `https://colorful-bionic-multilingual.invalid/update.json`. Für Aktualisierungen installieren Sie einfach manuell eine geprüfte neue `.xpi`-Datei.
 
 ### Deinstallation
 Deaktivieren oder entfernen Sie **Colorful-Bionic Multilingual** unter **Werkzeuge → Plugins** und öffnen Sie offene PDF-Tabs neu. Das native PDF.js-Rendering wird sauber wiederhergestellt; PDFs, Annotationen, Notizen und die Zotero-Datenbank bleiben unverändert.

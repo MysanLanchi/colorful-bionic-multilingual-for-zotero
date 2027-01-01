@@ -329,7 +329,8 @@ test("Phase 6B-R1 [5]: Project & third-party license files contain full texts, a
   }
 
   // If deterministic public XPI exists, verify it packs all 19 allowlisted files including licenses
-  const xpiPath = path.join(REPO, "build/colorful-bionic-multilingual-1.2.0.xpi");
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO, "package.json"), "utf8"));
+  const xpiPath = path.join(REPO, `build/colorful-bionic-multilingual-${pkg.version}.xpi`);
   if (fs.existsSync(xpiPath)) {
     const entries = execFileSync("unzip", ["-Z1", xpiPath], { encoding: "utf8" })
       .trim()

@@ -2,7 +2,7 @@
 
 [English](./README.md) | **简体中文** | [Deutsch](./README.de.md)
 
-一款面向 Zotero 10 的独立、纯离线 PDF 辅助阅读插件，将**词性着色（POS highlighting）**与**可调节的 Bionic Reading 风格词首强调**相结合，内置**浅色/深色主题与收藏夹继承体系**，并支持**开箱即用的英语与德语本地 NLP 识别**。
+一款面向 Zotero 10 & 11 的独立、纯离线 PDF 辅助阅读插件，将**词性着色（POS highlighting）**与**可调节的 Bionic Reading 风格词首强调**相结合，内置**浅色/深色主题与收藏夹继承体系**，并支持**开箱即用的英语与德语本地 NLP 识别**。
 
 > **独立衍生项目声明：** Colorful-Bionic Multilingual for Zotero 是 [DrUsagi/Colorful-Bionic](https://github.com/DrUsagi/Colorful-Bionic)（其本身基于 [windingwind/bionic-for-zotero](https://github.com/windingwind/bionic-for-zotero)）的独立衍生版本，与 `DrUsagi` 或 `windingwind` **无隶属关系，亦非其官方发布或背书版本**。
 
@@ -14,7 +14,7 @@
 
 ## 核心功能
 
-- **原生适配 Zotero 10：** 面向 Zotero 10（`10.0`–`10.*`，Firefox 140 ESR / PDF.js 5.7+），使用原生 `MenuManager` 接口及带故障熔断保护的 Canvas `showText` / `executeOperatorList` 钩子，异常时自动回退至原生 PDF 渲染。
+- **原生适配 Zotero 10 & 11：** 面向 Zotero 10 & 11（`10.0`–`11.*`，Gecko `>= 140` / PDF.js 5.7+），兼容 Gecko 153 `Services.scriptloader.loadSubScriptWithOptions`（并保留 `loadSubScript` 回退），使用原生 `MenuManager` 多窗口标签页解析接口及带故障熔断保护的 Canvas `showText` / `executeOperatorList` 钩子，异常时自动回退至原生 PDF 渲染。
 - **纯本地离线处理：** 所有分词、词性识别与着色均在 Zotero 本地完成，不会向任何外部服务器或 API 发送文档文本，也无需安装 Python 环境或额外下载模型。
 - **英德双语开箱即用：** 安装即可使用英语（`compromise@14.22.1`）和德语（`de-compromise@0.2.0`），并提供附件级语言路由（`Auto` / `English` / `Deutsch` / `Off`）。
 - **词性着色与 Bionic 强调：** 支持六类视觉元素（**名词、动词、连词、形容词、副词、标点**）独立开关，并提供 **0%–100% 可调的 Bionic 强调比例**（`0%` 为纯着色模式；标点不参与单词词首加粗）。
@@ -103,7 +103,7 @@
 
 | 项目 | 支持范围 |
 | --- | --- |
-| **Zotero** | `10.0` – `10.*`（已在 Zotero **`10.0.12`** 实机验收；不对未测试的 Zotero 7/8 做出兼容承诺） |
+| **Zotero** | `10.0` – `11.*`（Gecko `>= 140`；`1.2.0` 已在 Zotero **`10.0.12`** 实机验收，`1.2.1` RC 新增 Zotero `11.*` 兼容性补丁，待完成最终公开版 XPI 的 Zotero 10 & 11 实机 GUI 验收；不对未测试的 Zotero 7/8 做出兼容承诺） |
 | **PDF 阅读器** | Zotero 标准 PDF 阅读器（单窗格及竖向分屏，浅色及深色页面主题） |
 | **Zotero 阅读模式（Reading Mode）** | **不支持**（明确排除并自动跳过） |
 | **外部运行环境** | 无需任何外部依赖（运行时不需要 Python、Node.js 或外部 NLP 服务） |
@@ -115,13 +115,13 @@
 > **与其他 Colorful-Bionic 版本冲突提示：** 请**不要**同时启用两个 Colorful-Bionic 或 Bionic-for-Zotero 插件。两者都会修改 PDF.js 的 `CanvasGraphics.showText`。本插件使用独立渲染标识（`colorful-bionic-multilingual:showText:v1`），检测到其他版本处于激活状态时会主动中止，不会覆盖或卸载对方补丁；启用本插件前请先禁用旧版本。
 
 ### 安装
-1. 下载 `colorful-bionic-multilingual-1.2.0.xpi`，并在 GitHub Releases 发布后核对对应的 `SHA256SUMS.txt` 校验值。
-2. 打开 Zotero 10 的 **工具 → 插件**（**Tools → Plugins**）。
+1. 下载 `colorful-bionic-multilingual-1.2.1.xpi`，并在 GitHub Releases 发布后核对对应的 `SHA256SUMS.txt` 校验值。
+2. 打开 Zotero 10 或 11 的 **工具 → 插件**（**Tools → Plugins**）。
 3. 点击右上角齿轮图标，选择 **从文件安装插件…**。
 4. 选择 `.xpi` 文件，按提示重启 Zotero，打开 PDF 后点击工具栏的 **BIO** 按钮即可。
 
 ### 手动更新
-本版本采用**手动更新策略**，不包含 GitHub 自动更新、自动下载或任何遥测功能。由于 Zotero 10 强制要求 `manifest.json` 中提供合法的 `https://` `applications.zotero.update_url` 字段，本包使用 RFC 6761 永久保留的不可解析域名 `https://colorful-bionic-multilingual.invalid/update.json` 作为占位符。更新时请手动下载经校验的新版 `.xpi` 覆盖安装。
+本版本采用**手动更新策略**，不包含 GitHub 自动更新、自动下载或任何遥测功能。由于 Zotero 10/11 强制要求 `manifest.json` 中提供合法的 `https://` `applications.zotero.update_url` 字段，本包使用 RFC 6761 永久保留的不可解析域名 `https://colorful-bionic-multilingual.invalid/update.json` 作为占位符。更新时请手动下载经校验的新版 `.xpi` 覆盖安装。
 
 ### 卸载
 在 **工具 → 插件** 中禁用或移除 **Colorful-Bionic Multilingual**，重新打开已打开的 PDF 标签页即可自动恢复原生 PDF.js 渲染。原始 PDF、批注、笔记及 Zotero 数据库均不会被修改。

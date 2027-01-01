@@ -129,7 +129,12 @@ function getMenuTargetFromZotero(
   const rawItemID = context.items?.[0]?.id;
   const selectedTabID = (() => {
     try {
-      return (Zotero.getMainWindow?.() as any)?.Zotero_Tabs?.selectedID ?? null;
+      const menuWin = context.menuElem?.ownerDocument?.defaultView as any;
+      return (
+        menuWin?.Zotero_Tabs?.selectedID ??
+        (Zotero.getMainWindow?.() as any)?.Zotero_Tabs?.selectedID ??
+        null
+      );
     } catch {
       return null;
     }

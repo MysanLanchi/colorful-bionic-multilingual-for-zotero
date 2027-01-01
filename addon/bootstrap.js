@@ -38,10 +38,15 @@ async function startup({ id, version, resourceURI, rootURI }, reason) {
   };
   ctx._globalThis = ctx;
 
-  Services.scriptloader.loadSubScript(
-    `${rootURI}/chrome/content/scripts/__addonRef__.js`,
-    ctx,
-  );
+  const scriptURL = `${rootURI.endsWith("/") ? rootURI : rootURI + "/"}chrome/content/scripts/__addonRef__.js`;
+  if (typeof Services.scriptloader.loadSubScriptWithOptions === "function") {
+    Services.scriptloader.loadSubScriptWithOptions(scriptURL, {
+      target: ctx,
+      allowUnsafeURL: true,
+    });
+  } else {
+    Services.scriptloader.loadSubScript(scriptURL, ctx);
+  }
   Zotero.__addonInstance__.hooks.onStartup();
 }
 
